@@ -2,202 +2,476 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Human vs AI Text — MoE Classifier | NIT Sikkim</title>
-<meta name="description" content="Mixture-of-Experts classifier fixing short-text collapse in AI-text detection. 86.1% @25 words, 98.5% on unseen chat. NIT Sikkim CSE."/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Human vs AI Text Classifier</title>
+<meta name="description" content="Paste any text and see whether a person or an AI wrote it. A length-gated Mixture-of-Experts classifier that stays accurate on short text: 86.1% at 25 words, 98.5% on unseen chat."/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Human vs AI Text Classifier"/>
+<meta property="og:description" content="Paste any text and see whether a person or an AI wrote it. 86.1% accurate at 25 words, 98.5% on chat it never trained on."/>
+<meta property="og:url" content="https://pravesh34.github.io/AI_generated_text_classification/"/>
+<meta property="og:image" content="https://pravesh34.github.io/AI_generated_text_classification/assets/og.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315171C'/%3E%3Crect x='7' y='19' width='18' height='3' rx='1.5' fill='%23F5F5F2'/%3E%3Crect x='17' y='9' width='3' height='13' rx='1.5' fill='%237E7BFF'/%3E%3C/svg%3E"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0f172a;--blue:#2563eb;--sky:#0369a1;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f8fafc}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
-a{color:#1d4ed8;text-decoration:none}a:hover{text-decoration:underline}
-nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav .in{max-width:1100px;margin:auto;display:flex;gap:1rem;align-items:center;padding:.7rem 1.2rem;flex-wrap:wrap}
-nav b{font-weight:800}nav .sp{flex:1}nav a{font-size:.9rem;font-weight:600;color:#334155}nav a.cta{background:var(--navy);color:#fff;padding:.5rem .9rem;border-radius:.7rem}
-.hero{background:linear-gradient(135deg,var(--navy) 0%,#1e3a5f 55%,var(--sky) 100%);color:#f8fafc}
-.hero .in{max-width:1100px;margin:auto;padding:3.2rem 1.2rem 2.6rem}
-.badge{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#e0f2fe;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:.3rem .7rem;border-radius:999px}
-.hero h1{font-size:2.4rem;line-height:1.08;margin:.8rem 0 .6rem;letter-spacing:-.02em}
-.hero p{color:#cbd5e1;max-width:46rem}
-.stats{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.4rem}
-.stat{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:1rem;padding:.8rem 1.1rem;min-width:8rem}
-.stat b{display:block;font-size:1.35rem;color:#fff}.stat span{font-size:.83rem;color:#cbd5e1}
-.btns{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.4rem}
-.btn{display:inline-block;padding:.8rem 1.2rem;border-radius:.8rem;font-weight:700;font-size:.95rem}
-.btn-w{background:#fff;color:var(--navy)}.btn-o{border:1px solid rgba(255,255,255,.35);color:#fff}
-.wrap{max-width:1100px;margin:auto;padding:2.2rem 1.2rem 3rem}
-.grid{display:grid;gap:1rem}.cols4{grid-template-columns:repeat(4,1fr)}.cols2{grid-template-columns:repeat(2,1fr)}.cols3{grid-template-columns:repeat(3,1fr)}
-@media(max-width:820px){.cols4,.cols3,.cols2{grid-template-columns:1fr 1fr}.hero h1{font-size:1.9rem}}
-@media(max-width:560px){.cols4,.cols3,.cols2{grid-template-columns:1fr}}
-.card{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:1.2rem 1.3rem}
-.card h3{margin:0 0 .4rem}.card p{margin:.2rem 0;color:#334155;font-size:.93rem}
-.big{font-size:1.6rem;font-weight:800}.muted{color:var(--muted);font-size:.9rem}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:1rem;overflow:hidden}
-th,td{padding:.8rem 1rem;text-align:left;border-bottom:1px solid var(--line)}th{background:#f1f5f9;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:#475569}
-code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-pre{background:#0f172a;color:#e2e8f0;border-radius:1rem;padding:1.1rem 1.2rem;overflow:auto}
-pre code{background:none;padding:0}
-.fig{margin:0}.fig img{width:100%;border-radius:.8rem;border:1px solid var(--line);display:block}
-.fig figcaption{font-weight:700;font-size:.9rem;margin:.6rem 0 .2rem}.fig .d{font-size:.9rem;color:#334155}
-.pill{display:inline-block;font-size:.75rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
-footer{background:var(--navy);color:#cbd5e1}.foot-in{max-width:1100px;margin:auto;padding:2rem 1.2rem}
-h2{letter-spacing:-.02em;margin:2.2rem 0 .8rem}
-#live .play{padding:1.8rem 2rem;border:2px solid #bfdbfe;border-radius:1.25rem;box-shadow:0 12px 40px rgba(37,99,235,.12)}
-#live h2{font-size:2.1rem;margin:.2rem 0 .5rem}
-#live .play textarea{width:100%;min-height:240px;border:2px solid var(--line);border-radius:1rem;padding:1.3rem;font:inherit;font-size:1.12rem;line-height:1.6;resize:vertical}
-#live .play textarea:focus{outline:2px solid #2563eb;outline-offset:2px}
-.play .row{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1rem;align-items:center}
-.play button{background:var(--navy);color:#fff;border:0;padding:1rem 2rem;border-radius:.9rem;font-weight:800;font-size:1.1rem;cursor:pointer}
-.play button:disabled{opacity:.6;cursor:wait}
-.bar{height:.9rem;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:.6rem 0}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#0ea5e9)}
-.warn{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:.7rem;padding:.6rem 1rem;font-size:.95rem;margin-top:.5rem}
-.reslabel{font-size:1.8rem;font-weight:800;margin:0}
-#out .pill{font-size:.9rem;padding:.35rem .85rem}
-#out pre{font-size:.95rem}
+/* Layout: a left-aligned instrument page. The classifier sits in the hero; everything below documents it. */
+:root{
+  --bg:#F5F5F2; --surface:#FFFFFF; --ink:#15171C; --ink-2:#464951; --muted:#6E717A; --line:#DCDCD5; --track:#E8E8E2;
+  --human:#16784A; --ai:#3B37D9; --warn:#8A5F00; --term:#15171C;
+  --sans:"Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111215; --surface:#191B1F; --ink:#ECECE7; --ink-2:#B9BBC1; --muted:#8C8F97; --line:#2D2F35; --track:#2A2C32;
+  --human:#52C690; --ai:#8F8CFF; --warn:#E2B54E; --term:#0B0C0E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111215; --surface:#191B1F; --ink:#ECECE7; --ink-2:#B9BBC1; --muted:#8C8F97; --line:#2D2F35; --track:#2A2C32;
+  --human:#52C690; --ai:#8F8CFF; --warn:#E2B54E; --term:#0B0C0E; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+img{max-width:100%;display:block}
+code{font:400 .86em var(--mono)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* header */
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:28px;padding-block:18px}
+.name{font-weight:700;font-size:15px;text-decoration:none;letter-spacing:-.01em}
+.top nav{display:flex;gap:22px;margin-left:auto;font-size:14px}
+.top nav a{text-decoration:none;color:var(--ink-2)}
+.top nav a:hover{color:var(--ink)}
+@media(max-width:640px){.top nav a:not(:last-child){display:none}}
+
+/* hero */
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"intro panel" "facts panel";grid-template-rows:auto 1fr;column-gap:56px;padding-block:64px 72px;align-items:start}
+.intro{grid-area:intro}.facts{grid-area:facts}.panel{grid-area:panel}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr;grid-template-areas:"intro" "panel" "facts";row-gap:32px;padding-block:40px 56px}.lede{margin-bottom:0}}
+h1{font-weight:800;font-size:clamp(36px,4.4vw,54px);line-height:1.04;letter-spacing:-.035em;margin:0 0 20px;text-wrap:balance}
+.lede{font-size:18px;color:var(--ink-2);margin:0 0 32px;max-width:34em}
+.facts{margin:0;border-top:1px solid var(--line)}
+.facts div{display:grid;grid-template-columns:86px 1fr;gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts dt{font:500 20px var(--mono);letter-spacing:-.02em}
+.facts dd{margin:0;font-size:15px;color:var(--ink-2)}
+
+/* instrument */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0}
+.panel textarea{display:block;width:100%;min-height:210px;border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--ink);resize:vertical;padding:20px 22px;font:400 17px/1.6 var(--sans);outline:none}
+.panel textarea::placeholder{color:var(--muted)}
+.gate{padding:14px 22px 16px;border-top:1px solid var(--line)}
+.gate .read{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:400 13px var(--mono);color:var(--muted)}
+.gate .read b{color:var(--ink);font-weight:500}
+.ruler{position:relative;height:34px;margin-top:12px}
+.ruler .seg{position:absolute;top:8px;height:8px;background:var(--track)}
+.ruler .seg.low{background:repeating-linear-gradient(135deg,var(--muted) 0 1px,transparent 1px 5px);opacity:.6}
+.ruler .seg.on{background:var(--ink);opacity:1}
+.ruler .seg.low.on{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 5px)}
+.ruler .tick{position:absolute;top:4px;width:1px;height:16px;background:var(--muted)}
+.ruler .lab{position:absolute;top:21px;transform:translateX(-50%);font:400 11px var(--mono);color:var(--muted);white-space:nowrap}
+.ruler .lab.l0{transform:none}.ruler .lab.end{transform:translateX(-100%)}
+@media(max-width:520px){.ruler .lab.end{display:none}}
+.ruler .cur{position:absolute;top:2px;width:2px;height:20px;margin-left:-1px;background:var(--ai);transition:left .25s ease}
+.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 22px;border-top:1px solid var(--line)}
+.examples{font-size:14px;color:var(--muted);display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center}
+.examples button{background:none;border:0;padding:0;font:500 14px var(--sans);color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;cursor:pointer}
+.examples button:hover{color:var(--ink);text-decoration-color:currentColor}
+.go{margin-left:auto;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:12px 20px;font:700 15px var(--sans);cursor:pointer}
+.go:hover{opacity:.88}.go:disabled{opacity:.5;cursor:wait}
+
+/* result */
+.result{padding:20px 22px 22px;border-top:1px solid var(--line)}
+.verdict{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.verdict h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.025em}
+.verdict .p{font:500 15px var(--mono);color:var(--muted)}
+.verdict .p b{font-size:26px;color:var(--ink);font-weight:500;letter-spacing:-.03em}
+.is-ai{color:var(--ai)}.is-human{color:var(--human)}
+.scale{position:relative;height:50px;margin:20px 0 4px}
+.scale .bar{position:absolute;left:0;right:0;top:20px;height:6px;border-radius:3px;background:var(--track)}
+.scale .cut{position:absolute;top:12px;width:1px;height:22px;background:var(--ink)}
+.scale .cutlab{position:absolute;top:-6px;transform:translateX(-50%);font:400 11px var(--mono);color:var(--ink-2);white-space:nowrap}
+.scale .dot{position:absolute;top:15px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:3px solid var(--surface);transition:left .5s cubic-bezier(.2,.8,.2,1)}
+.scale .ends{position:absolute;top:34px;left:0;right:0;display:flex;justify-content:space-between;font:400 11px var(--mono);color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin:14px 0 0;font:400 13px var(--mono);color:var(--muted)}
+.meta b{color:var(--ink);font-weight:500}
+.caution{margin:12px 0 0;font-size:14px;color:var(--warn)}
+.status{padding:18px 22px;border-top:1px solid var(--line);color:var(--ink-2);font-size:15px}
+details.raw{margin-top:14px;font-size:13px;color:var(--muted)}
+details.raw summary{cursor:pointer}
+details.raw pre{margin:10px 0 0;padding:12px 14px;background:var(--bg);border-radius:6px;font:400 12px/1.6 var(--mono);color:var(--ink-2);overflow:auto}
+
+/* sections */
+section{border-top:1px solid var(--line)}
+section .wrap{padding-block:72px}
+.sec-head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;margin-bottom:40px}
+@media(max-width:900px){.sec-head{grid-template-columns:1fr;gap:12px}}
+.sec-head h2{margin:0;font-size:clamp(28px,3.2vw,38px);font-weight:800;line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+.sec-head p{margin:0;color:var(--ink-2);font-size:17px;max-width:36em}
+
+/* chart */
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px 22px 14px}
+.chart .key{display:flex;gap:22px;flex-wrap:wrap;font-size:14px;color:var(--ink-2);margin-bottom:8px}
+.chart .key i{display:inline-block;width:18px;height:0;border-top:2.5px solid;vertical-align:4px;margin-right:8px}
+.chart .key .k-base i{border-color:var(--muted);border-top-style:dashed}
+.chart .key .k-moe i{border-color:var(--ai)}
+.chart .plot{overflow-x:auto}
+.chart svg{width:100%;height:auto;display:block}
+.chart svg text{font:400 12px var(--mono);fill:var(--muted)}
+.chart svg .vl{font-weight:500;fill:var(--ink)}
+.chart svg .grid{stroke:var(--line);stroke-width:1}
+.chart svg .base{stroke:var(--muted);stroke-width:2;fill:none;stroke-dasharray:5 4}
+.chart svg .moe{stroke:var(--ai);stroke-width:2.5;fill:none}
+.chart svg .dot-b{fill:var(--surface);stroke:var(--muted);stroke-width:2}
+.chart svg .dot-m{fill:var(--ai)}
+.chart .note{font-size:13px;color:var(--muted);margin:8px 0 0}
+
+.tables{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px}
+@media(max-width:820px){.tables{grid-template-columns:1fr}}
+.tbl{min-width:0;overflow-x:auto}
+.tbl h3{font-size:15px;font-weight:700;margin:0 0 6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;padding-right:0;padding-left:12px}
+td.up{color:var(--human);font-weight:500}
+@media(max-width:520px){table{font-size:13px}th,td{padding-right:8px}td.n,th.n{padding-left:6px}th{font-size:11px;letter-spacing:.03em}}
+
+/* method */
+ol.flow{margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink)}
+.flow li{list-style:none;padding:18px 22px 0 0}
+.flow li+li{padding-left:22px;border-left:1px solid var(--line)}
+.flow .k{font:500 12px var(--mono);color:var(--muted)}
+.flow h3{margin:6px 0 8px;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.flow p{margin:0;font-size:15px;color:var(--ink-2)}
+.flow .spec{margin-top:12px;font:400 12.5px/1.7 var(--mono);color:var(--muted)}
+@media(max-width:820px){ol.flow{grid-template-columns:1fr 1fr;row-gap:28px}.flow li:nth-child(3){padding-left:0;border-left:0}}
+@media(max-width:520px){ol.flow{grid-template-columns:1fr}.flow li+li{padding-left:0;border-left:0}}
+.data{margin:36px 0 0;font-size:15px;color:var(--ink-2);max-width:60em}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px}
+@media(max-width:700px){.figs{grid-template-columns:1fr}}
+.fig{margin:0}
+.fig a{display:block;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.fig img{width:100%;height:auto}
+.fig figcaption{margin-top:12px;font-weight:700;font-size:15px}
+.fig figcaption .mono{font-weight:400;color:var(--muted);font-size:12px;margin-right:8px}
+.fig p{margin:4px 0 0;font-size:14px;color:var(--ink-2)}
+.fig.more{display:none}.figs.open .fig.more{display:block}
+.morebtn{margin-top:32px;background:none;border:1px solid var(--line);border-radius:8px;padding:10px 16px;font:500 14px var(--sans);color:var(--ink);cursor:pointer}
+.morebtn:hover{border-color:var(--ink)}
+
+/* run */
+.run{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}
+@media(max-width:900px){.run{grid-template-columns:1fr;gap:28px}}
+.run h2{margin:0 0 14px;font-size:clamp(28px,3.2vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.08;text-wrap:balance}
+.run p{color:var(--ink-2);margin:0}
+.pdf{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-decoration:none;margin-top:24px}
+.pdf b{display:block;font-size:16px}.pdf span{font-size:14px;color:var(--muted)}
+.pdf .arrow{font:500 14px var(--mono);white-space:nowrap;color:var(--ink)}
+.pdf:hover b{text-decoration:underline}
+.term{position:relative;min-width:0;background:var(--term);color:#E4E4DE;border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+.term pre{margin:0;font:400 13px/1.75 var(--mono);overflow-x:auto;white-space:pre}
+.term .c{color:#8A8D94}
+.copy{position:absolute;top:14px;right:14px;background:var(--term);color:#C9CAC4;border:1px solid #3A3D44;border-radius:6px;padding:5px 10px;font:500 12px var(--sans);cursor:pointer}
+.copy:hover{border-color:#8A8D94}
+.files{margin:8px 0 0;font-size:14px}
+.files div{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.files dt{font:500 13px var(--mono)}
+.files dd{margin:0;color:var(--ink-2)}
+
+footer{border-top:1px solid var(--line)}
+footer .wrap{padding-block:32px 48px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<nav><div class="in">
-<b>🔎 MoE Text Classifier</b>
-<span class="sp"></span>
-<a href="#live">Live demo</a><a href="#results">Results</a><a href="#architecture">Architecture</a><a href="#figures">Figures</a><a href="#reports">Reports</a><a href="#run">Run</a>
-<a class="cta" href="https://github.com/pravesh34/AI_generated_text_classification" target="_blank" rel="noopener">GitHub</a>
-</div></nav>
 
-<header class="hero"><div class="in">
-<span class="badge">NIT Sikkim · CSE · Conference Demo</span>
-<h1>Human-Written vs AI-Generated Text</h1>
-<p>A Mixture-of-Experts classifier that fixes the single model’s short-text collapse — from <b>67.4% to 86.1% @ 25 words</b> and <b>48.6% to 98.5% on unseen chat</b>, while keeping full-text accuracy at ~99%.</p>
-<p><b>Pravesh Gedon Sharma (B240019) · Ankit Rawat (B320032)</b> — Department of Computer Science &amp; Engineering</p>
-<div class="stats">
-<div class="stat"><b>86.1%</b><span>@ 25 words</span></div>
-<div class="stat"><b>98.96%</b><span>full text</span></div>
-<div class="stat"><b>98.5%</b><span>HC3 holdout</span></div>
-<div class="stat"><b>3 experts</b><span>short / long / verylong</span></div>
-</div>
-<div class="btns"><a class="btn btn-w" href="#live">▶ Try live inference</a><a class="btn btn-o" href="#run">Run locally</a><a class="btn btn-o" href="#reports">↓ Download reports</a><a class="btn btn-o" href="#figures">See figures</a></div>
+<header class="top"><div class="wrap">
+  <a class="name" href="#">Human vs AI Text Classifier</a>
+  <nav>
+    <a href="#results">Results</a><a href="#method">Method</a><a href="#figures">Figures</a><a href="#run">Run locally</a>
+    <a href="https://github.com/pravesh34/AI_generated_text_classification" target="_blank" rel="noopener">GitHub</a>
+  </nav>
 </div></header>
 
-<main class="wrap">
+<div class="hero"><div class="wrap">
+  <div class="intro">
+    <h1>Was this written by a person or by an AI?</h1>
+    <p class="lede">Paste any text, from a one-line chat message to a full essay. The classifier sends it to an expert trained on text of that length, which is why it still works on short answers. A single model trained on full essays gets only two in three right at 25 words.</p>
+  </div>
+  <dl class="facts">
+      <div><dt>86.1%</dt><dd>accuracy on just the first 25 words of an essay. A single model gets 67.4%.</dd></div>
+      <div><dt>98.5%</dt><dd>on HC3 chat answers it never saw in training. A single model gets 48.6%.</dd></div>
+      <div><dt>99.0%</dt><dd>on full-length essays, level with the single model.</dd></div>
+  </dl>
 
-<section id="live">
-<h2>▶ Live inference</h2>
-<p class="muted">Runs on the Vercel serverless function (<code>/api/predict</code>) with the bundled <code>.pkl</code> models (also mirrored in the GitHub cloud). Paste any text — chat, short answer, or essay.</p>
-<div class="card play">
-<textarea id="txt" placeholder="Paste a passage, short answer, or chat message..."></textarea>
-<div class="row"><button id="go">Classify →</button><span class="muted" id="wc"></span></div>
-<div id="out" style="margin-top:.6rem"></div>
-</div>
-</section>
-<section id="results">
-<h2>📊 Headline results</h2>
-<p class="muted">5k held-out essays — same truncations evaluated for baseline and MoE routed.</p>
-<div style="overflow:auto;border-radius:1rem">
-<table>
-<tr><th>Condition</th><th>Baseline</th><th>MoE routed</th><th>Δ</th></tr>
-<tr><td>Full text</td><td>99.26%</td><td>98.96%</td><td>≈ tie</td></tr>
-<tr><td>First 25 words</td><td>67.42%</td><td><b>86.06%</b></td><td><b>+18.6</b></td></tr>
-<tr><td>First 50 words</td><td>83.28%</td><td><b>93.12%</b></td><td>+9.8</td></tr>
-<tr><td>First 1 sentence</td><td>59.82%</td><td><b>81.64%</b></td><td>+21.8</td></tr>
-<tr><td>HC3 holdout (unseen chat)</td><td>48.56%</td><td><b>98.52%</b></td><td><b>+49.9</b></td></tr>
-<tr><td>Modern holdout (GPT-4 / Claude)</td><td>85.52%</td><td><b>95.70%</b></td><td>+10.2</td></tr>
-</table></div>
-<div class="grid cols3" style="margin-top:1rem">
-<div class="card"><p class="pill">Short expert</p><p class="big">97.0%</p><p>Accuracy · F1 97.0% · AUC 0.996 (n=4,000 val)</p></div>
-<div class="card"><p class="pill">Long expert</p><p class="big">98.2%</p><p>Accuracy · F1 98.3% · AUC 0.998 (n=3,373)</p></div>
-<div class="card"><p class="pill">Verylong expert</p><p class="big">98.4%</p><p>Accuracy · F1 98.2% · AUC 0.996 (n=2,285)</p></div>
-</div>
-</section>
+  <div class="panel" id="live">
+    <label for="txt" class="sr">Text to check</label>
+    <textarea id="txt" placeholder="Paste or type some text…"></textarea>
+    <div class="gate">
+      <div class="read"><span id="wc"><b>0</b> words</span><span id="route">Goes to: <b>—</b></span></div>
+      <div class="ruler" id="ruler" aria-hidden="true"></div>
+    </div>
+    <div class="actions">
+      <div class="examples"><span>Try:</span>
+        <button type="button" data-ex="chat">chat message</button>
+        <button type="button" data-ex="essay">student essay</button>
+        <button type="button" data-ex="ai">AI-written essay</button>
+      </div>
+      <button class="go" id="go" type="button">Check text</button>
+    </div>
+    <div class="status" id="status" hidden></div>
+    <div class="result" id="result" hidden aria-live="polite"></div>
+  </div>
+</div></div>
 
-<section id="architecture">
-<h2>🧩 Architecture</h2>
-<div class="grid cols3">
-<div class="card"><h3>Length gate (deterministic)</h3><p>≤150w → <b>short</b> · 151–400w → <b>long</b> · &gt;400w → <b>verylong</b>. Each expert: Word TF-IDF (1,2) 15k + Char TF-IDF (3,5) 25k → Logistic Regression (C=1.5).</p></div>
-<div class="card"><h3>Type gate (learned)</h3><p>LR over 16 stylometric features → <b>chat / casual / essay</b>. Accuracy <b>80.5%</b>. Used for interpretability &amp; warnings; routing is by length.</p></div>
-<div class="card"><h3>Thresholds &amp; warnings</h3><p>Short uses adaptive threshold <b>0.32 → 0.64</b> by length; long/verylong use 0.50. Inputs &lt;25w flagged <b>WARNING</b>, ≤50w <b>CAUTION</b>.</p></div>
-</div>
-<p style="margin-top:1rem"><b>Data:</b> HC3 short Q&amp;A (80.8k, median 117w) · Modern LLM essays (18k GPT-4/Claude/Llama3) · train.csv 20k + truncation augmentation (50/100/150w, 200/300w).</p>
-</section>
+<section id="results"><div class="wrap">
+  <div class="sec-head">
+    <h2>Accuracy holds up when the text gets short</h2>
+    <p>Both models were scored on the same 5,000 held-out essays, cut down to their first 25, 50, 100, 150 and 200 words. The single model was trained on long essays and falls apart on short excerpts. The experts give up less than two points on longer text.</p>
+  </div>
+  <div class="chart">
+    <div class="key"><span class="k-moe"><i></i>Mixture of experts</span><span class="k-base"><i></i>Single baseline model</span></div>
+    <div class="plot"><svg id="chart" role="img" aria-label="Accuracy by text length. At 25 words: baseline 67.4%, mixture of experts 86.1%. At 50 words: 83.3% vs 93.1%. At 100 words: 94.1% vs 95.2%. At 150 words: 97.4% vs 95.6%. At 200 words: 98.4% vs 97.6%. Full essay: 99.3% vs 99.0%."></svg></div>
+    <p class="note">The accuracy axis starts at 60%. All accuracies on this page use a fixed 0.5 cutoff. The live checker uses the length-based cutoffs, so its results can differ slightly.</p>
+  </div>
+  <div class="tables">
+    <div class="tbl">
+      <h3>Held-out and harder test sets</h3>
+      <table>
+        <tr><th>Test set</th><th class="n">Baseline</th><th class="n">Experts</th><th class="n">Change</th></tr>
+        <tr><td>HC3 chat answers, held out</td><td class="n">48.6%</td><td class="n">98.5%</td><td class="n up">+49.9</td></tr>
+        <tr><td>Modern LLM essays, held out</td><td class="n">85.5%</td><td class="n">95.7%</td><td class="n up">+10.2</td></tr>
+        <tr><td>First sentence only</td><td class="n">59.8%</td><td class="n">81.6%</td><td class="n up">+21.8</td></tr>
+      </table>
+    </div>
+    <div class="tbl">
+      <h3>Each expert on its own validation set</h3>
+      <table>
+        <tr><th>Expert</th><th>Words</th><th class="n">Accuracy</th><th class="n">F1</th><th class="n">AUC</th></tr>
+        <tr><td>Short</td><td class="mono">0–150</td><td class="n">97.0%</td><td class="n">0.970</td><td class="n">0.996</td></tr>
+        <tr><td>Long</td><td class="mono">151–400</td><td class="n">98.2%</td><td class="n">0.983</td><td class="n">0.998</td></tr>
+        <tr><td>Very long</td><td class="mono">401+</td><td class="n">98.4%</td><td class="n">0.982</td><td class="n">0.996</td></tr>
+      </table>
+    </div>
+  </div>
+</div></section>
 
-<section id="figures">
-<h2>🖼 Figures</h2>
-<div class="grid cols2">
-<figure class="fig card"><img src="./figures/moe_architecture.png" alt="MoE architecture"><figcaption>Fig.1 — MoE architecture</figcaption><p class="d">Length gate → 3 TF-IDF+LR experts; type gate (80.5%) labels chat/casual/essay. Output: label + P(AI) + expert + type + warning.</p></figure>
-<figure class="fig card"><img src="./figures/moe_accuracy_vs_length.png" alt="Accuracy vs length"><figcaption>Fig.2 — Accuracy vs text length</figcaption><p class="d">MoE stays above baseline at every short length: 67.4% → <b>86.1% @25w</b>, 83.3% → 93.1% @50w. Curves merge after 150w; full-text both ~99%.</p></figure>
-<figure class="fig card"><img src="./figures/moe_cross_domain.png" alt="Cross domain"><figcaption>Fig.3 — Cross-domain generalization</figcaption><p class="d">Original essays tie (99.3% vs 99.0%). Unseen HC3 chat: 48.6% → <b>98.5%</b>. Modern holdout: 85.5% → <b>95.7%</b>.</p></figure>
-<figure class="fig card"><img src="./figures/moe_experts.png" alt="Per expert validation"><figcaption>Fig.4 — Per-expert validation</figcaption><p class="d">Short 97.0% / Long 98.19% / Verylong 98.42% accuracy; F1 and AUC all above 0.995. No weak specialist.</p></figure>
-<figure class="fig card"><img src="./figures/moe_pr_flip.png" alt="Precision recall flip"><figcaption>Fig.5 — Precision/Recall at 25 words</figcaption><p class="d">Baseline over-calls AI (P 0.53, R 0.99); MoE under-calls AI (P <b>0.93</b>, R 0.68) — higher accuracy (86.1% vs 67.4%) and F1 (0.78 vs 0.69), rarely falsely accusing humans.</p></figure>
-<figure class="fig card"><img src="./figures/moe_type_gate.png" alt="Type gate"><figcaption>Fig.6 — Type gate (80.5%)</figcaption><p class="d">Essay F1 0.91 (easiest), chat 0.79, casual 0.71 (overlaps both). 16 stylometric features.</p></figure>
-<figure class="fig card"><img src="./figures/model_comparison.png" alt="Model comparison"><figcaption>Fig.7 — Baseline model comparison</figcaption><p class="d">Accuracy: NB 95.55%, LR 99.25%, SVM <b>99.52%</b>. LR chosen for direct P(AI) without calibration.</p></figure>
-<figure class="fig card"><img src="./figures/confusion_matrices.png" alt="Confusion matrices"><figcaption>Fig.8 — Confusion matrices (5,000 held-out)</figcaption><p class="d">LR: 37 errors (FP 13, FN 24). SVM: 21 errors (FP 9, FN 12). Balanced; test is ~63% human.</p></figure>
-<figure class="fig card"><img src="./figures/roc_curves.png" alt="ROC curves"><figcaption>Fig.9 — ROC curves</figcaption><p class="d">AUC LR 0.9994 / SVM 0.9995 — near-perfect ranking on full text.</p></figure>
-<figure class="fig card"><img src="./figures/flow_train.png" alt="Training workflow"><figcaption>Fig.10 — Training workflow (33s)</figcaption><p class="d">Balanced 20k, stratified 16k/4k, NFKC+lowercase, 75k TF-IDF, LR/SVM, val + 5k held-out → save .pkl.</p></figure>
-</div>
-</section>
+<section id="method"><div class="wrap">
+  <div class="sec-head">
+    <h2>Four steps, all of them fast</h2>
+    <p>No large neural network is involved. Each expert is a TF-IDF model with logistic regression, so a check takes a fraction of a second. What makes the difference is which expert sees which text.</p>
+  </div>
+  <ol class="flow">
+    <li><span class="k">Step 1</span><h3>Count the words</h3><p>Split on whitespace. The count never changes for the same text, so routing is predictable.</p><div class="spec">≤150 → short<br>151–400 → long<br>401+ → very long</div></li>
+    <li><span class="k">Step 2</span><h3>Pick the expert</h3><p>Each expert was trained only on text of its own length, including essays cut short so it knows what openings look like.</p><div class="spec">3 experts</div></li>
+    <li><span class="k">Step 3</span><h3>Score the text</h3><p>Word and character n-grams go into a logistic regression, which returns the probability that the text is AI-written.</p><div class="spec">word 1–2-grams, 15k<br>char 3–5-grams, 25k<br>LR, C = 1.5</div></li>
+    <li><span class="k">Step 4</span><h3>Apply the cutoff</h3><p>Short text needs a lower cutoff, so it rises with length. A separate model labels the style as chat, casual or essay.</p><div class="spec">short: 0.28 + 0.0024 × words<br>(kept between 0.32 and 0.64)<br>long, very long: 0.50</div></li>
+  </ol>
+  <p class="data"><b>Training data:</b> 80.8k HC3 question-and-answer replies (median 117 words), 18k essays from GPT-4, Claude 3, Llama 3 and Command R+ alongside human-written ones (15k AI, 3k human), and 20k original essays plus copies truncated to 50–300 words.</p>
+</div></section>
 
-<section id="reports">
-<h2>📄 Reports &amp; papers</h2>
-<div style="overflow:auto;border-radius:1rem">
-<table>
-<tr><th>Document</th><th>What it is</th><th>Download</th></tr>
-<tr><td><b>Full_Report.pdf</b></td><td><b>Consolidated report (39 pages)</b> — everything: project report (baseline + MoE) → conference paper → deep-dive paper → run guide</td><td><a href="./reports/Full_Report.pdf" target="_blank" rel="noopener">PDF ↓</a></td></tr>
-</table></div>
-<p class="muted">Single long report combining all former PDFs — also in <code>reports/</code> in the <a href="https://github.com/pravesh34/AI_generated_text_classification" target="_blank" rel="noopener">GitHub repo</a>.</p>
-</section>
+<section id="figures"><div class="wrap">
+  <div class="sec-head">
+    <h2>Figures from the report</h2>
+    <p>Open any figure to see it at full size.</p>
+  </div>
+  <div class="figs" id="figs">
+    <figure class="fig"><a href="./figures/moe_architecture.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="3217" height="1779" src="./figures/moe_architecture.png" alt="Architecture diagram: length gate, three experts, type gate"></a><figcaption><span class="mono">Fig 1</span>Architecture</figcaption><p>Length gate, three TF-IDF + LR experts, and the chat / casual / essay type gate.</p></figure>
+    <figure class="fig"><a href="./figures/moe_cross_domain.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1326" height="606" src="./figures/moe_cross_domain.png" alt="Accuracy on test sets from outside the training data"></a><figcaption><span class="mono">Fig 2</span>Held-out test sets</figcaption><p>HC3 chat: 48.6% → 98.5%. Modern LLM essays: 85.5% → 95.7%.</p></figure>
+    <figure class="fig"><a href="./figures/moe_pr_flip.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1176" height="651" src="./figures/moe_pr_flip.png" alt="Precision and recall at 25 words"></a><figcaption><span class="mono">Fig 3</span>Precision and recall at 25 words</figcaption><p>The baseline labels almost everything AI (precision 0.53). The experts' AI labels are right 93% of the time.</p></figure>
+    <figure class="fig"><a href="./figures/moe_type_gate.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1326" height="606" src="./figures/moe_type_gate.png" alt="Type gate per-class scores"></a><figcaption><span class="mono">Fig 4</span>Type gate</figcaption><p>80.5% overall. Essays are easiest (F1 0.91); casual text overlaps with both other styles.</p></figure>
+    <figure class="fig more"><a href="./figures/moe_experts.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1776" height="591" src="./figures/moe_experts.png" alt="Per-expert validation"></a><figcaption><span class="mono">Fig 5</span>Per-expert validation</figcaption><p>Short 97.0%, long 98.2%, very long 98.4%.</p></figure>
+    <figure class="fig more"><a href="./figures/moe_accuracy_vs_length.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1476" height="651" src="./figures/moe_accuracy_vs_length.png" alt="Accuracy versus text length"></a><figcaption><span class="mono">Fig 6</span>Accuracy vs length (report version)</figcaption><p>The same data as the chart above, as it appears in the report.</p></figure>
+    <figure class="fig more"><a href="./figures/model_comparison.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="2053" height="576" src="./figures/model_comparison.png" alt="Baseline model comparison"></a><figcaption><span class="mono">Fig 7</span>Baseline models</figcaption><p>Naive Bayes 95.55%, logistic regression 99.25%, SVM 99.52% on the 4,000-essay validation set.</p></figure>
+    <figure class="fig more"><a href="./figures/confusion_matrices.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1776" height="726" src="./figures/confusion_matrices.png" alt="Confusion matrices"></a><figcaption><span class="mono">Fig 8</span>Confusion matrices</figcaption><p>5,000 held-out essays. LR makes 37 errors, SVM 21.</p></figure>
+    <figure class="fig more"><a href="./figures/roc_curves.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1176" height="876" src="./figures/roc_curves.png" alt="ROC curves"></a><figcaption><span class="mono">Fig 9</span>ROC curves</figcaption><p>AUC 0.9994 (LR) and 0.9995 (SVM) on full essays.</p></figure>
+    <figure class="fig more"><a href="./figures/flow_train.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="990" height="587" src="./figures/flow_train.png" alt="Training workflow"></a><figcaption><span class="mono">Fig 10</span>Training workflow</figcaption><p>20k balanced essays, 16k/4k split, 75k TF-IDF features, about 33 seconds to train.</p></figure>
+  </div>
+  <button class="morebtn" id="morefigs" type="button">Show all 10 figures</button>
+</div></section>
 
-<section id="run">
-<h2>🚀 Run the live demo</h2>
-<p>The interactive demo runs locally (Streamlit + Python models). Models are in Git — no retraining needed.</p>
-<pre><code># 1. environment
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt "datasets&gt;=2.16" huggingface_hub pyarrow reportlab pypdf seaborn
+<section id="run"><div class="wrap">
+  <div class="run">
+    <div>
+      <h2>Read the report or run it yourself</h2>
+      <p>The trained models are in the repository, about 10 MB, so the demo runs without any training.</p>
+      <a class="pdf" href="./reports/Full_Report.pdf" target="_blank" rel="noopener"><div><b>Full report</b><span>39 pages: project report, conference paper, deep-dive paper and run guide</span></div><span class="arrow">PDF ↗</span></a>
+      <dl class="files">
+        <div><dt>models/moe/</dt><dd>The three experts, the type gate and the cutoffs</dd></div>
+        <div><dt>notebooks/</dt><dd>Six notebooks, from data exploration to evaluation</dd></div>
+        <div><dt>data/</dt><dd>Small samples are included. The full training and test CSVs (290k and 97k rows) are too large for GitHub; see data/README.md</dd></div>
+      </dl>
+    </div>
+    <div class="term">
+      <button class="copy" id="copy" type="button">Copy</button>
+<pre id="cmd"><span class="c"># set up (Python 3.11 or newer)</span>
+git clone https://github.com/pravesh34/AI_generated_text_classification
+cd AI_generated_text_classification
+python3 -m venv venv &amp;&amp; source venv/bin/activate
+pip install numpy scipy scikit-learn==1.9.1 joblib pandas streamlit
 
-# 2. interactive demo → http://localhost:8501
+<span class="c"># interactive demo at http://localhost:8501</span>
 streamlit run app/app.py
 
-# 3. CLI inference
-PYTHONPATH=. python3 moe/predict_moe.py "I think sports are great because they keep kids busy after school"
-# → {"label": "Human-Written", "prob_ai": 0.0054, "expert": "short", ...}</code></pre>
-<div class="grid cols3">
-<div class="card"><h3>Data</h3><p><code>data/train.csv</code> (290k) / <code>data/test.csv</code> (97k) via Drive — see repo <code>data/README.md</code>. Samples tracked in Git.</p></div>
-<div class="card"><h3>Models</h3><p><code>models/*.pkl</code> (~3.9MB) + <code>models/moe/</code> (~5.1MB) tracked. Inference runs without retraining.</p></div>
-<div class="card"><h3>Notebooks</h3><p><code>jupyter notebook</code> → <code>notebooks/01</code>…<code>06</code>: EDA → stylometrics → TF-IDF → semantic → transformers → evaluation.</p></div>
-</div>
-</section>
-</main>
-<footer><div class="foot-in">
-<b style="color:#fff">NIT Sikkim · CSE · 2026</b> — Sharma (B240019) &amp; Rawat (B320032)<br>
-<span style="font-size:.88rem">Built for academic discussion. Very short inputs (&lt;25–50 words) are inherently uncertain — MoE reports confidence and warnings. · <a href="https://github.com/pravesh34/AI_generated_text_classification" style="color:#7dd3fc">GitHub</a></span>
+<span class="c"># or check one text from the terminal</span>
+PYTHONPATH=. python3 moe/predict_moe.py "your text here"</pre>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>Pravesh Gedon Sharma (B240019) and Ankit Rawat (B320032), Department of CSE, NIT Sikkim, 2026</span>
+  <span>Short texts are always uncertain. Treat a single result as a hint, not proof.</span>
 </div></footer>
 
 <script>
-const $=id=>document.getElementById(id);
-const txt=$('txt'), out=$('out'), go=$('go'), wc=$('wc');
-txt.addEventListener('input',()=>{const n=txt.value.trim()?txt.value.trim().split(/\s+/).length:0; wc.textContent=n? n+' words · '+txt.value.length+' chars':''});
-go.onclick=async()=>{
-  const text=txt.value.trim();
-  if(!text){out.innerHTML='<p class="muted">Please enter text.</p>';return;}
-  go.disabled=true; go.textContent='Classifying…';
-  out.innerHTML='<p class="muted">Loading MoE experts…</p>';
-  try{
-    const urls=['/api/predict','https://moe-text-classifier-pravesh12.vercel.app/api/predict'];
-    let r=null,j=null;
-    for(const u of urls){try{r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});j=await r.json();if(r.ok)break;}catch(e){r=null;}}
-    if(!r||!r.ok){out.innerHTML='<p class="muted">Live API unavailable on this preview. Run locally: <code>streamlit run app/app.py</code> or <code>PYTHONPATH=. python3 moe/predict_moe.py "your text"</code></p>';go.disabled=false;go.textContent='Classify →';return;}
-    if(!r.ok) throw new Error(j.error||r.status);
-    const pct=(j.prob_ai*100).toFixed(2);
-    out.innerHTML=`<p class="reslabel">${j.label==='AI-Generated'?'🤖 AI-Generated':'🧑 Human-Written'}</p>
-      <p class="muted">confidence ${(j.confidence*100).toFixed(2)}% &middot; P(AI)=${j.prob_ai.toFixed(4)} &middot; P(Human)=${j.prob_human.toFixed(4)}</p>
-      <div class="bar"><i style="width:${pct}%"></i></div>
-      <p><span class="pill">expert: ${j.expert}</span> <span class="pill">words: ${j.words}</span> <span class="pill">type: ${j.text_type} (${(j.type_confidence*100).toFixed(1)}%)</span> <span class="pill">threshold: ${j.threshold_used}</span></p>
-      ${j.warning?`<div class="warn">⚠️ ${j.warning}</div>`:''}
-      <pre>${JSON.stringify(j,null,2)}</pre>`;
-  }catch(e){
-    out.innerHTML='<p class="muted">Live API unavailable on this preview. Run locally: <code>streamlit run app/app.py</code> or <code>PYTHONPATH=. python3 moe/predict_moe.py "your text"</code></p>';
-  }finally{go.disabled=false; go.textContent='Classify →';}
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---- routing rules, mirrored from moe/type_features.py and models/moe/thresholds.json ---- */
+const countWords = s => s.split(/\s+/).filter(Boolean).length;
+const expertFor = n => n <= 150 ? 'short' : n <= 400 ? 'long' : 'very long';
+const cutoffFor = n => n <= 150 ? Math.min(0.64, Math.max(0.32, 0.28 + 0.0024 * n)) : 0.5;
+
+/* ---- word ruler: square-root scale so 0–25 words is still visible ---- */
+const MAX = 500, pos = n => Math.sqrt(Math.min(n, MAX) / MAX) * 100;
+const ruler = $('ruler');
+ruler.innerHTML =
+  `<span class="seg low" style="left:0;width:${pos(25)}%"></span>` +
+  `<span class="seg" style="left:${pos(25)}%;width:${pos(150) - pos(25)}%"></span>` +
+  `<span class="seg" style="left:${pos(150)}%;width:${pos(400) - pos(150)}%"></span>` +
+  `<span class="seg" style="left:${pos(400)}%;width:${100 - pos(400)}%"></span>` +
+  [25, 150, 400].map(n => `<span class="tick" style="left:${pos(n)}%"></span>`).join('') +
+  `<span class="lab l0" style="left:0">0</span>` +
+  [25, 150, 400].map(n => `<span class="lab" style="left:${pos(n)}%">${n}</span>`).join('') +
+  `<span class="lab end" style="left:100%">500+</span>` +
+  `<span class="cur" id="cur" style="left:0"></span>`;
+const segs = [...ruler.querySelectorAll('.seg')];
+
+const txt = $('txt');
+function updateGate() {
+  const n = countWords(txt.value);
+  $('wc').innerHTML = `<b>${n}</b> ${n === 1 ? 'word' : 'words'}`;
+  $('route').innerHTML = n ? `Goes to: <b>${expertFor(n)} expert</b> · cutoff <b>${cutoffFor(n).toFixed(2)}</b>` : 'Goes to: <b>—</b>';
+  $('cur').style.left = pos(n) + '%';
+  const idx = n === 0 ? -1 : n < 25 ? 0 : n <= 150 ? 1 : n <= 400 ? 2 : 3;
+  segs.forEach((s, i) => s.classList.toggle('on', i === idx));
+}
+txt.addEventListener('input', updateGate);
+
+/* ---- examples ---- */
+const EXAMPLES = {
+  chat: "lol yeah i saw it last night, the ending was kinda dumb tho. we should go again next week if ur free, my treat this time",
+  essay: "There are millions of schools across America. Many schools offer extracurricular activities after, before, and during school. I believe that extracurricular activities are a great way to become more social and outgoing within your community, but I don't think it should be forced upon either. Yes, you may have those kids who would love to socialize more, but you also need to look at the bigger picture. Millions of children get bullied every day for anything, clothes, appearance, religion, etc.",
+  ai: "Distance learning has become a popular method of education in recent years. It has given students the flexibility to learn from anywhere at any time. This essay will discuss the pros and cons of distance learning and how it has impacted the education system. Flexibility: Distance learning provides students with the flexibility to learn at their own pace. They can take longer to understand a concept or move faster if they grasp it quickly."
 };
+document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { txt.value = EXAMPLES[b.dataset.ex]; updateGate(); run(); });
+txt.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(); } });
+$('go').onclick = () => run();
+
+/* ---- API ---- */
+/* On the Vercel deployment the API is same-origin; everywhere else (GitHub Pages, local preview) call Vercel directly. */
+const API = location.hostname.endsWith('vercel.app') ? '/api/predict' : 'https://moe-text-classifier-pravesh12.vercel.app/api/predict';
+const post = (text, ms) => fetch(API, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text}), signal: AbortSignal.timeout(ms)});
+async function classify(text) {
+  try { const r = await post(text, 30000); return r.ok ? await r.json() : null; }
+  catch (e) { return null; }
+}
+/* The serverless function loads its models on the first request (about 4 s cold, 0.4 s warm). Warm it while the page is idle. */
+const warm = () => post('warm up', 30000).catch(() => {});
+('requestIdleCallback' in window) ? requestIdleCallback(warm, {timeout: 2500}) : setTimeout(warm, 1200);
+
+const statusEl = $('status'), resultEl = $('result'), go = $('go');
+function showStatus(html) { resultEl.hidden = true; statusEl.hidden = false; statusEl.innerHTML = html; }
+
+async function run() {
+  const text = txt.value.trim();
+  if (!text) { showStatus('Paste or type some text first.'); txt.focus(); return; }
+  go.disabled = true; go.textContent = 'Checking…';
+  showStatus('Checking…');
+  const j = await classify(text);
+  go.disabled = false; go.textContent = 'Check text';
+  if (!j || typeof j.prob_ai !== 'number') {
+    showStatus('The live classifier is not responding. Try again in a minute, or <a href="#run">run it on your own computer</a>.');
+    return;
+  }
+  const isAI = j.label === 'AI-Generated';
+  const th = typeof j.threshold_used === 'number' ? j.threshold_used : 0.5;
+  const n = Number(j.words) || countWords(text);
+  const caution = n < 25 ? 'Fewer than 25 words: there is very little to go on, so treat this as a weak hint.'
+                : n <= 50 ? 'Under 50 words: short text is harder to judge. Check the probability before trusting the label.' : '';
+  statusEl.hidden = true; resultEl.hidden = false;
+  resultEl.innerHTML = `
+    <div class="verdict">
+      <h2 class="${isAI ? 'is-ai' : 'is-human'}">${isAI ? 'Likely written by AI' : 'Likely written by a person'}</h2>
+      <span class="p">P(AI) <b>${j.prob_ai.toFixed(3)}</b></span>
+    </div>
+    <div class="scale" aria-hidden="true">
+      <span class="bar"></span>
+      <span class="cut" style="left:${th * 100}%"></span>
+      <span class="cutlab" style="left:${th * 100}%">cutoff ${th.toFixed(2)}</span>
+      <span class="dot" id="dot" style="left:${th * 100}%;background:var(${isAI ? '--ai' : '--human'})"></span>
+      <div class="ends"><span>0 · person</span><span>1 · AI</span></div>
+    </div>
+    <div class="meta">
+      <span>confidence <b>${(j.confidence * 100).toFixed(1)}%</b></span>
+      <span>expert <b>${esc(j.expert === 'verylong' ? 'very long' : j.expert)}</b></span>
+      <span>words <b>${n}</b></span>
+      ${j.text_type ? `<span>style <b>${esc(j.text_type)}</b>${typeof j.type_confidence === 'number' ? ' (' + Math.round(j.type_confidence * 100) + '%)' : ''}</span>` : ''}
+    </div>
+    ${caution ? `<p class="caution">${caution}</p>` : ''}
+    <details class="raw"><summary>API response</summary><pre>${esc(JSON.stringify(j, null, 2))}</pre></details>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { $('dot').style.left = (j.prob_ai * 100) + '%'; }));
+}
+
+/* ---- chart: accuracy vs length, from results/moe_baseline_comparison.csv and moe_routed_metrics.csv ---- */
+function drawChart() {
+  const svg = $('chart'), cw = Math.max(300, Math.round(svg.parentElement.clientWidth || 900));
+  const pts = [['25', 67.42, 86.06], ['50', 83.28, 93.12], ['100', 94.10, 95.20], ['150', 97.40, 95.58], ['200', 98.36, 97.62], ['Full', 99.26, 98.96]];
+  const narrow = cw < 560, W = cw, H = narrow ? 280 : 340, L = narrow ? 40 : 52, R = narrow ? 18 : 28, T = 24, B = 48, yMin = 60, yMax = 100;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const P = narrow ? 18 : 24, x = i => L + P + i * (W - L - R - 2 * P) / (pts.length - 1);
+  const y = v => T + (yMax - v) / (yMax - yMin) * (H - T - B);
+  let s = '';
+  for (let v = yMin; v <= yMax; v += 10) s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
+  pts.forEach((p, i) => s += `<text x="${x(i)}" y="${H - B + 24}" text-anchor="middle">${p[0]}</text>`);
+  s += `<text x="${W - R}" y="${H - 4}" text-anchor="end">${narrow ? 'words read' : 'words read from the start of each essay'}</text>`;
+  const line = k => pts.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p[k])}`).join('');
+  s += `<path class="base" d="${line(1)}"/><path class="moe" d="${line(2)}"/>`;
+  pts.forEach((p, i) => {
+    s += `<circle class="dot-b" cx="${x(i)}" cy="${y(p[1])}" r="4"/><circle class="dot-m" cx="${x(i)}" cy="${y(p[2])}" r="4.5"/>`;
+    if (narrow && i > 1) return;
+    const moeAbove = p[2] >= p[1];
+    s += `<text class="vl" x="${x(i)}" y="${y(p[2]) + (moeAbove ? -12 : 21)}" text-anchor="middle">${p[2].toFixed(1)}</text>`;
+    s += narrow
+      ? `<text x="${x(i) + 10}" y="${y(p[1]) + 4}" text-anchor="start">${p[1].toFixed(1)}</text>`
+      : `<text x="${x(i)}" y="${y(p[1]) + (moeAbove ? 21 : -12)}" text-anchor="middle">${p[1].toFixed(1)}</text>`;
+  });
+  svg.innerHTML = s;
+}
+drawChart();
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawChart, 120); });
+
+/* ---- figures + copy ---- */
+$('morefigs').onclick = e => { const open = $('figs').classList.toggle('open'); e.currentTarget.textContent = open ? 'Show fewer figures' : 'Show all 10 figures'; };
+$('copy').onclick = async e => {
+  const t = $('cmd').innerText.split('\n').filter(l => l && !l.startsWith('#')).join('\n');
+  try { await navigator.clipboard.writeText(t); e.target.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren($('cmd')); e.target.textContent = 'Press Ctrl+C'; }
+  setTimeout(() => e.target.textContent = 'Copy', 1800);
+};
+updateGate();
 </script>
 </body>
 </html>

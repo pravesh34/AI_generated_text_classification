@@ -127,7 +127,7 @@ details.raw summary{cursor:pointer}
 details.raw pre{margin:10px 0 0;padding:12px 14px;background:var(--bg);border-radius:8px;font:400 13px/1.6 var(--mono);color:var(--ink-2);overflow:auto}
 
 /* ---------- page 2: project details ---------- */
-.page-head{background:var(--brand-soft);border-bottom:1px solid var(--line)}
+.page-head{background:var(--bg);border-bottom:1px solid var(--line)}
 .page-head .wrap{padding-block:44px 40px}
 .page-head h1{font-size:clamp(32px,3.8vw,46px);margin:0 0 12px}
 .page-head p{margin:0;font-size:19px;color:var(--ink-2);max-width:44em}

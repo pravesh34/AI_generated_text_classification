@@ -207,7 +207,7 @@ footer .wrap{padding-block:32px 48px;display:flex;justify-content:space-between;
 <div class="hero"><div class="wrap">
   <div class="intro">
     <h1>Was this written by a person or by an AI?</h1>
-    <p class="lede">Paste any text, from a one-line chat message to a full essay. The classifier sends it to an expert trained on text of that length, which is why it still works on short answers, where most detectors guess.</p>
+    <p class="lede">Paste any text, from a one-line chat message to a full essay. The classifier sends it to an expert trained on text of that length, which is why it still works on short answers. A single model trained on full essays gets only two in three right at 25 words.</p>
   </div>
   <dl class="facts">
       <div><dt>86.1%</dt><dd>accuracy on just the first 25 words of an essay. A single model gets 67.4%.</dd></div>
@@ -243,15 +243,15 @@ footer .wrap{padding-block:32px 48px;display:flex;justify-content:space-between;
   <div class="chart">
     <div class="key"><span class="k-moe"><i></i>Mixture of experts</span><span class="k-base"><i></i>Single baseline model</span></div>
     <div class="plot"><svg id="chart" role="img" aria-label="Accuracy by text length. At 25 words: baseline 67.4%, mixture of experts 86.1%. At 50 words: 83.3% vs 93.1%. At 100 words: 94.1% vs 95.2%. At 150 words: 97.4% vs 95.6%. At 200 words: 98.4% vs 97.6%. Full essay: 99.3% vs 99.0%."></svg></div>
-    <p class="note">The accuracy axis starts at 60%.</p>
+    <p class="note">The accuracy axis starts at 60%. All accuracies on this page use a fixed 0.5 cutoff. The live checker uses the length-based cutoffs, so its results can differ slightly.</p>
   </div>
   <div class="tables">
     <div class="tbl">
-      <h3>Text from outside the training set</h3>
+      <h3>Held-out and harder test sets</h3>
       <table>
         <tr><th>Test set</th><th class="n">Baseline</th><th class="n">Experts</th><th class="n">Change</th></tr>
-        <tr><td>HC3 chat answers</td><td class="n">48.6%</td><td class="n">98.5%</td><td class="n up">+49.9</td></tr>
-        <tr><td>GPT-4 / Claude essays</td><td class="n">85.5%</td><td class="n">95.7%</td><td class="n up">+10.2</td></tr>
+        <tr><td>HC3 chat answers, held out</td><td class="n">48.6%</td><td class="n">98.5%</td><td class="n up">+49.9</td></tr>
+        <tr><td>Modern LLM essays, held out</td><td class="n">85.5%</td><td class="n">95.7%</td><td class="n up">+10.2</td></tr>
         <tr><td>First sentence only</td><td class="n">59.8%</td><td class="n">81.6%</td><td class="n up">+21.8</td></tr>
       </table>
     </div>
@@ -278,7 +278,7 @@ footer .wrap{padding-block:32px 48px;display:flex;justify-content:space-between;
     <li><span class="k">Step 3</span><h3>Score the text</h3><p>Word and character n-grams go into a logistic regression, which returns the probability that the text is AI-written.</p><div class="spec">word 1–2-grams, 15k<br>char 3–5-grams, 25k<br>LR, C = 1.5</div></li>
     <li><span class="k">Step 4</span><h3>Apply the cutoff</h3><p>Short text needs a lower cutoff, so it rises with length. A separate model labels the style as chat, casual or essay.</p><div class="spec">short: 0.28 + 0.0024 × words<br>(kept between 0.32 and 0.64)<br>long, very long: 0.50</div></li>
   </ol>
-  <p class="data"><b>Training data:</b> 80.8k short HC3 question-and-answer replies (median 117 words), 18k essays by GPT-4, Claude and Llama 3, and 20k original essays plus copies truncated to 50–300 words.</p>
+  <p class="data"><b>Training data:</b> 80.8k HC3 question-and-answer replies (median 117 words), 18k essays from GPT-4, Claude 3, Llama 3 and Command R+ alongside human-written ones (15k AI, 3k human), and 20k original essays plus copies truncated to 50–300 words.</p>
 </div></section>
 
 <section id="figures"><div class="wrap">
@@ -288,12 +288,12 @@ footer .wrap{padding-block:32px 48px;display:flex;justify-content:space-between;
   </div>
   <div class="figs" id="figs">
     <figure class="fig"><a href="./figures/moe_architecture.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="3217" height="1779" src="./figures/moe_architecture.png" alt="Architecture diagram: length gate, three experts, type gate"></a><figcaption><span class="mono">Fig 1</span>Architecture</figcaption><p>Length gate, three TF-IDF + LR experts, and the chat / casual / essay type gate.</p></figure>
-    <figure class="fig"><a href="./figures/moe_cross_domain.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1326" height="606" src="./figures/moe_cross_domain.png" alt="Accuracy on test sets from outside the training data"></a><figcaption><span class="mono">Fig 2</span>Unseen test sets</figcaption><p>HC3 chat: 48.6% → 98.5%. Modern LLM essays: 85.5% → 95.7%.</p></figure>
+    <figure class="fig"><a href="./figures/moe_cross_domain.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1326" height="606" src="./figures/moe_cross_domain.png" alt="Accuracy on test sets from outside the training data"></a><figcaption><span class="mono">Fig 2</span>Held-out test sets</figcaption><p>HC3 chat: 48.6% → 98.5%. Modern LLM essays: 85.5% → 95.7%.</p></figure>
     <figure class="fig"><a href="./figures/moe_pr_flip.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1176" height="651" src="./figures/moe_pr_flip.png" alt="Precision and recall at 25 words"></a><figcaption><span class="mono">Fig 3</span>Precision and recall at 25 words</figcaption><p>The baseline labels almost everything AI (precision 0.53). The experts' AI labels are right 93% of the time.</p></figure>
     <figure class="fig"><a href="./figures/moe_type_gate.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1326" height="606" src="./figures/moe_type_gate.png" alt="Type gate per-class scores"></a><figcaption><span class="mono">Fig 4</span>Type gate</figcaption><p>80.5% overall. Essays are easiest (F1 0.91); casual text overlaps with both other styles.</p></figure>
     <figure class="fig more"><a href="./figures/moe_experts.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1776" height="591" src="./figures/moe_experts.png" alt="Per-expert validation"></a><figcaption><span class="mono">Fig 5</span>Per-expert validation</figcaption><p>Short 97.0%, long 98.2%, very long 98.4%.</p></figure>
     <figure class="fig more"><a href="./figures/moe_accuracy_vs_length.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1476" height="651" src="./figures/moe_accuracy_vs_length.png" alt="Accuracy versus text length"></a><figcaption><span class="mono">Fig 6</span>Accuracy vs length (report version)</figcaption><p>The same data as the chart above, as it appears in the report.</p></figure>
-    <figure class="fig more"><a href="./figures/model_comparison.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="2053" height="576" src="./figures/model_comparison.png" alt="Baseline model comparison"></a><figcaption><span class="mono">Fig 7</span>Baseline models</figcaption><p>Naive Bayes 95.55%, logistic regression 99.25%, SVM 99.52% on full essays.</p></figure>
+    <figure class="fig more"><a href="./figures/model_comparison.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="2053" height="576" src="./figures/model_comparison.png" alt="Baseline model comparison"></a><figcaption><span class="mono">Fig 7</span>Baseline models</figcaption><p>Naive Bayes 95.55%, logistic regression 99.25%, SVM 99.52% on the 4,000-essay validation set.</p></figure>
     <figure class="fig more"><a href="./figures/confusion_matrices.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1776" height="726" src="./figures/confusion_matrices.png" alt="Confusion matrices"></a><figcaption><span class="mono">Fig 8</span>Confusion matrices</figcaption><p>5,000 held-out essays. LR makes 37 errors, SVM 21.</p></figure>
     <figure class="fig more"><a href="./figures/roc_curves.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1176" height="876" src="./figures/roc_curves.png" alt="ROC curves"></a><figcaption><span class="mono">Fig 9</span>ROC curves</figcaption><p>AUC 0.9994 (LR) and 0.9995 (SVM) on full essays.</p></figure>
     <figure class="fig more"><a href="./figures/flow_train.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="990" height="587" src="./figures/flow_train.png" alt="Training workflow"></a><figcaption><span class="mono">Fig 10</span>Training workflow</figcaption><p>20k balanced essays, 16k/4k split, 75k TF-IDF features, about 33 seconds to train.</p></figure>
@@ -305,17 +305,17 @@ footer .wrap{padding-block:32px 48px;display:flex;justify-content:space-between;
   <div class="run">
     <div>
       <h2>Read the report or run it yourself</h2>
-      <p>The trained models are in the repository, about 9 MB, so the demo runs without any training.</p>
+      <p>The trained models are in the repository, about 10 MB, so the demo runs without any training.</p>
       <a class="pdf" href="./reports/Full_Report.pdf" target="_blank" rel="noopener"><div><b>Full report</b><span>39 pages: project report, conference paper, deep-dive paper and run guide</span></div><span class="arrow">PDF ↗</span></a>
       <dl class="files">
         <div><dt>models/moe/</dt><dd>The three experts, the type gate and the cutoffs</dd></div>
         <div><dt>notebooks/</dt><dd>Six notebooks, from data exploration to evaluation</dd></div>
-        <div><dt>data/</dt><dd>Sample files are included. The full 290k and 97k-row CSVs are on Drive (see data/README.md)</dd></div>
+        <div><dt>data/</dt><dd>Small samples are included. The full training and test CSVs (290k and 97k rows) are too large for GitHub; see data/README.md</dd></div>
       </dl>
     </div>
     <div class="term">
       <button class="copy" id="copy" type="button">Copy</button>
-<pre id="cmd"><span class="c"># set up (Python 3.10–3.12)</span>
+<pre id="cmd"><span class="c"># set up (Python 3.11 or newer)</span>
 git clone https://github.com/pravesh34/AI_generated_text_classification
 cd AI_generated_text_classification
 python3 -m venv venv &amp;&amp; source venv/bin/activate

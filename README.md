@@ -226,7 +226,7 @@ print(predict("In today's rapidly evolving digital landscape, ..."))
 ```bash
 pip install -r requirements.txt "datasets>=2.16" huggingface_hub pyarrow reportlab pypdf seaborn
 jupyter notebook          # notebooks/01 → 06, in order
-python3 test/api.py       # FastAPI on :8001 → interactive docs at /docs
+python3 test/api.py       # FastAPI on :8001 (MoE by default; "model": "lr"/"svm" for baselines) → docs at /docs
 python3 test/predict.py --csv data/test.csv --model lr --sample 5000 --out test/results
 ```
 

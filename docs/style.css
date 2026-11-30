@@ -1,7 +1,8 @@
 /* Human vs AI Text Classifier: shared styles for index.html (checker) and about.html (project details).
    Color carries meaning: each expert has its own hue (short = teal, long = amber, very long = plum),
    verdicts are green (person) or indigo (AI). Warm beige ground, light header and footer. */
-/* Palette: warm beige page, cream panels, warm near-black ink. Meaningful colors (verdicts, experts) softened for beige. */
+/* Light-only by design: the site always shows the beige palette, whatever the system theme.
+   Palette: warm beige page, cream panels, warm near-black ink. Meaningful colors (verdicts, experts) softened for beige. */
 :root{
   /* Light Beige #F4EFE8 (page), Soft Oat #DED4C8 (header, footer, top bands, tracks), Warm Stone #C6BFB2 (borders) */
   --bg:#F4EFE8; --surface:#FBF9F5; --ink:#2B2620; --ink-2:#463F35; --muted:#5C5447; --line:#C6BFB2; --track:#DED4C8;
@@ -20,20 +21,6 @@
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#1B1915; --surface:#24211C; --ink:#F1EBDF; --ink-2:#CFC7B8; --muted:#A49B8B; --line:#38332B; --track:#332E27;
-  --head-bg:#221F1A; --hover:rgba(241,235,223,.08);
-  --brand:#F1EBDF; --brand-soft:#221F1A; --btn:#F1EBDF; --btn-ink:#1B1915;
-  --human:#6CC596; --human-soft:#1E2A22; --ai:#A49CFF; --ai-soft:#262340;
-  --short:#5CC2BA; --short-soft:#1A2A28; --long:#EFA762; --long-soft:#30251A; --vlong:#D493D8; --vlong-soft:#2E2030;
-  --warn:#E8C062; --warn-soft:#2D2716; --term:#14120F; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#1B1915; --surface:#24211C; --ink:#F1EBDF; --ink-2:#CFC7B8; --muted:#A49B8B; --line:#38332B; --track:#332E27;
-  --head-bg:#221F1A; --hover:rgba(241,235,223,.08);
-  --brand:#F1EBDF; --brand-soft:#221F1A; --btn:#F1EBDF; --btn-ink:#1B1915;
-  --human:#6CC596; --human-soft:#1E2A22; --ai:#A49CFF; --ai-soft:#262340;
-  --short:#5CC2BA; --short-soft:#1A2A28; --long:#EFA762; --long-soft:#30251A; --vlong:#D493D8; --vlong-soft:#2E2030;
-  --warn:#E8C062; --warn-soft:#2D2716; --term:#14120F; color-scheme:dark}
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}

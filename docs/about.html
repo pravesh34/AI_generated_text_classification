@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>About the Project · Human vs AI Text Classifier</title>
+<meta name="description" content="Results, method, figures, report and links for the Human vs AI Text Classifier, a length-gated Mixture-of-Experts model from NIT Sikkim."/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="About the Human vs AI Text Classifier"/>
+<meta property="og:description" content="Results, method, figures and the full report for a classifier that stays accurate on short text."/>
+<meta property="og:url" content="https://pravesh34.github.io/AI_generated_text_classification/about.html"/>
+<meta property="og:image" content="https://pravesh34.github.io/AI_generated_text_classification/assets/og.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F3A8A'/%3E%3Crect x='7' y='8' width='4' height='16' rx='1.5' fill='%235FD4D1'/%3E%3Crect x='14' y='8' width='4' height='16' rx='1.5' fill='%23F5A962'/%3E%3Crect x='21' y='8' width='4' height='16' rx='1.5' fill='%23D99BE6'/%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="name" href="./index.html"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Human vs AI Text Classifier</a>
+  <nav>
+    <a href="./index.html">Check text</a>
+    <a href="./about.html" aria-current="page">About the project</a>
+    <a class="gh" href="https://github.com/pravesh34/AI_generated_text_classification" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</div></header>
+
+<div class="page-head"><div class="wrap">
+  <h1>About the project</h1>
+  <p>A course project from the Department of CSE, NIT Sikkim. We found that a standard AI-text detector breaks down on short text, then fixed it by sending each input to an expert trained on text of that length.</p>
+  <nav class="jump" aria-label="On this page">
+    <a href="#results">Results</a><a href="#method">How it works</a><a href="#figures">Figures</a><a href="#run">Report and code</a><a href="#links">All links</a>
+  </nav>
+</div></div>
+
+<main>
+<section id="results"><div class="wrap">
+  <div class="sec-head">
+    <h2>Accuracy holds up when the text gets short</h2>
+    <p>Both models were scored on the same 5,000 held-out essays, cut down to their first 25, 50, 100, 150 and 200 words. The single model was trained on long essays and falls apart on short excerpts. The experts give up less than two points on longer text.</p>
+  </div>
+  <div class="chart">
+    <div class="key"><span class="k-moe"><i></i>Our mixture of experts</span><span class="k-base"><i></i>Single baseline model</span></div>
+    <svg id="chart" role="img" aria-label="Accuracy by text length. At 25 words: baseline 67.4%, mixture of experts 86.1%. At 50 words: 83.3% vs 93.1%. At 100 words: 94.1% vs 95.2%. At 150 words: 97.4% vs 95.6%. At 200 words: 98.4% vs 97.6%. Full essay: 99.3% vs 99.0%."></svg>
+    <p class="note">The accuracy axis starts at 60%. All accuracies on this page use a fixed 0.5 cutoff. The live checker uses length-based cutoffs, so its results can differ slightly.</p>
+  </div>
+  <div class="tables">
+    <div class="tbl">
+      <h3>Held-out and harder test sets</h3>
+      <table>
+        <tr><th>Test set</th><th class="n">Baseline</th><th class="n">Experts</th><th class="n">Change</th></tr>
+        <tr><td>HC3 chat answers, held out</td><td class="n">48.6%</td><td class="n">98.5%</td><td class="n up">+49.9</td></tr>
+        <tr><td>Modern LLM essays, held out</td><td class="n">85.5%</td><td class="n">95.7%</td><td class="n up">+10.2</td></tr>
+        <tr><td>First sentence only</td><td class="n">59.8%</td><td class="n">81.6%</td><td class="n up">+21.8</td></tr>
+      </table>
+    </div>
+    <div class="tbl">
+      <h3>Each expert on its own validation set</h3>
+      <table>
+        <tr><th>Expert</th><th>Words</th><th class="n">Accuracy</th><th class="n">F1</th><th class="n">AUC</th></tr>
+        <tr><td><span class="tag x-short">Short</span></td><td class="mono">0–150</td><td class="n">97.0%</td><td class="n">0.970</td><td class="n">0.996</td></tr>
+        <tr><td><span class="tag x-long">Long</span></td><td class="mono">151–400</td><td class="n">98.2%</td><td class="n">0.983</td><td class="n">0.998</td></tr>
+        <tr><td><span class="tag x-vlong">Very long</span></td><td class="mono">401+</td><td class="n">98.4%</td><td class="n">0.982</td><td class="n">0.996</td></tr>
+      </table>
+    </div>
+  </div>
+</div></section>
+
+<section id="method"><div class="wrap">
+  <div class="sec-head">
+    <h2>How it works, in four steps</h2>
+    <p>No large neural network is involved. Each expert is a TF-IDF model with logistic regression, so a check takes a fraction of a second. What makes the difference is which expert sees which text.</p>
+  </div>
+  <ol class="flow">
+    <li><span class="k">Step 1</span><h3>Count the words</h3><p>Split the text on spaces. The count never changes for the same text, so routing is predictable.</p>
+      <div class="spec"><span class="c-short">≤150 → short</span><br><span class="c-long">151–400 → long</span><br><span class="c-vlong">401+ → very long</span></div></li>
+    <li><span class="k">Step 2</span><h3>Pick the expert</h3><p>Each expert was trained only on text of its own length, including essays cut short so it knows what openings look like.</p><div class="spec">3 experts</div></li>
+    <li><span class="k">Step 3</span><h3>Score the text</h3><p>Word and character n-grams go into a logistic regression, which gives the probability that the text is AI-written.</p><div class="spec">word 1–2-grams, 15k<br>char 3–5-grams, 25k<br>LR, C = 1.5</div></li>
+    <li><span class="k">Step 4</span><h3>Apply the cutoff</h3><p>Short text needs a lower cutoff, so it rises with length. A separate model labels the style as chat, casual or essay.</p><div class="spec">short: 0.28 + 0.0024 × words<br>(kept between 0.32 and 0.64)<br>long, very long: 0.50</div></li>
+  </ol>
+  <p class="data"><b>Training data:</b> 80.8k HC3 question-and-answer replies (median 117 words), 18k essays from GPT-4, Claude 3, Llama 3 and Command R+ alongside human-written ones (15k AI, 3k human), and 20k original essays plus copies cut down to 50–300 words.</p>
+</div></section>
+
+<section id="figures"><div class="wrap">
+  <div class="sec-head">
+    <h2>Figures from the report</h2>
+    <p>Click any figure to open it at full size.</p>
+  </div>
+  <div class="figs" id="figs">
+    <figure class="fig"><a href="./figures/moe_architecture.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="3217" height="1779" src="./figures/moe_architecture.png" alt="Architecture diagram: length gate, three experts, type gate"></a><figcaption><span class="mono">Fig 1</span>Architecture</figcaption><p>Length gate, three TF-IDF + LR experts, and the chat / casual / essay type gate.</p></figure>
+    <figure class="fig"><a href="./figures/moe_cross_domain.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1326" height="606" src="./figures/moe_cross_domain.png" alt="Accuracy on held-out test sets"></a><figcaption><span class="mono">Fig 2</span>Held-out test sets</figcaption><p>HC3 chat: 48.6% → 98.5%. Modern LLM essays: 85.5% → 95.7%.</p></figure>
+    <figure class="fig"><a href="./figures/moe_pr_flip.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1176" height="651" src="./figures/moe_pr_flip.png" alt="Precision and recall at 25 words"></a><figcaption><span class="mono">Fig 3</span>Precision and recall at 25 words</figcaption><p>The baseline labels almost everything AI (precision 0.53). The experts' AI labels are right 93% of the time.</p></figure>
+    <figure class="fig"><a href="./figures/moe_type_gate.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1326" height="606" src="./figures/moe_type_gate.png" alt="Type gate per-class scores"></a><figcaption><span class="mono">Fig 4</span>Type gate</figcaption><p>80.5% overall. Essays are easiest (F1 0.91); casual text overlaps with both other styles.</p></figure>
+    <figure class="fig more"><a href="./figures/moe_experts.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1776" height="591" src="./figures/moe_experts.png" alt="Per-expert validation"></a><figcaption><span class="mono">Fig 5</span>Per-expert validation</figcaption><p>Short 97.0%, long 98.2%, very long 98.4%.</p></figure>
+    <figure class="fig more"><a href="./figures/moe_accuracy_vs_length.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1476" height="651" src="./figures/moe_accuracy_vs_length.png" alt="Accuracy versus text length"></a><figcaption><span class="mono">Fig 6</span>Accuracy vs length (report version)</figcaption><p>The same data as the chart above, as it appears in the report.</p></figure>
+    <figure class="fig more"><a href="./figures/model_comparison.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="2053" height="576" src="./figures/model_comparison.png" alt="Baseline model comparison"></a><figcaption><span class="mono">Fig 7</span>Baseline models</figcaption><p>Naive Bayes 95.55%, logistic regression 99.25%, SVM 99.52% on the 4,000-essay validation set.</p></figure>
+    <figure class="fig more"><a href="./figures/confusion_matrices.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1776" height="726" src="./figures/confusion_matrices.png" alt="Confusion matrices"></a><figcaption><span class="mono">Fig 8</span>Confusion matrices</figcaption><p>5,000 held-out essays. LR makes 37 errors, SVM 21.</p></figure>
+    <figure class="fig more"><a href="./figures/roc_curves.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1176" height="876" src="./figures/roc_curves.png" alt="ROC curves"></a><figcaption><span class="mono">Fig 9</span>ROC curves</figcaption><p>AUC 0.9994 (LR) and 0.9995 (SVM) on full essays.</p></figure>
+    <figure class="fig more"><a href="./figures/flow_train.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="990" height="587" src="./figures/flow_train.png" alt="Training workflow"></a><figcaption><span class="mono">Fig 10</span>Training workflow</figcaption><p>20k balanced essays, 16k/4k split, 75k TF-IDF features, about 33 seconds to train.</p></figure>
+  </div>
+  <button class="morebtn" id="morefigs" type="button">Show all 10 figures</button>
+</div></section>
+
+<section id="run"><div class="wrap">
+  <div class="sec-head">
+    <h2>Report and code</h2>
+    <p>The full report covers both models in detail. The trained models are in the repository, about 10 MB, so the demo runs without any training.</p>
+  </div>
+  <div class="run">
+    <div>
+      <dl class="files">
+        <div><dt>models/moe/</dt><dd>The three experts, the type gate and the cutoffs</dd></div>
+        <div><dt>moe/</dt><dd>Training, calibration and prediction code for the experts</dd></div>
+        <div><dt>notebooks/</dt><dd>Six notebooks, from data exploration to evaluation</dd></div>
+        <div><dt>app/app.py</dt><dd>The Streamlit demo app</dd></div>
+        <div><dt>data/</dt><dd>Small samples. The full training and test CSVs (290k and 97k rows) are too large for GitHub; see data/README.md</dd></div>
+      </dl>
+    </div>
+    <div class="term">
+      <button class="copy" id="copy" type="button">Copy</button>
+<pre id="cmd"><span class="c"># set up (Python 3.11 or newer)</span>
+git clone https://github.com/pravesh34/AI_generated_text_classification
+cd AI_generated_text_classification
+python3 -m venv venv &amp;&amp; source venv/bin/activate
+pip install numpy scipy scikit-learn==1.9.1 joblib pandas streamlit
+
+<span class="c"># interactive demo at http://localhost:8501</span>
+streamlit run app/app.py
+
+<span class="c"># or check one text from the terminal</span>
+PYTHONPATH=. python3 moe/predict_moe.py "your text here"</pre>
+    </div>
+  </div>
+</div></section>
+
+<section id="links"><div class="wrap">
+  <div class="sec-head">
+    <h2>All links</h2>
+    <p>Everything about the project in one place.</p>
+  </div>
+  <div class="links">
+    <a class="link" href="./index.html"><span class="k">Try it</span><b>Live checker</b><span>Paste any text and get a result</span></a>
+    <a class="link" href="./reports/Full_Report.pdf" target="_blank" rel="noopener"><span class="k">Report · PDF</span><b>Full report</b><span>39 pages: project report, conference paper, deep-dive paper and run guide</span></a>
+    <a class="link" href="https://github.com/pravesh34/AI_generated_text_classification" target="_blank" rel="noopener"><span class="k">Code</span><b>GitHub repository</b><span>github.com/pravesh34/AI_generated_text_classification</span></a>
+    <a class="link" href="https://moe-text-classifier-pravesh12.vercel.app/api/predict" target="_blank" rel="noopener"><span class="k">API</span><b>Prediction API</b><span>POST {"text": "…"} to moe-text-classifier-pravesh12.vercel.app/api/predict</span></a>
+    <a class="link" href="https://huggingface.co/datasets/Hello-SimpleAI/HC3" target="_blank" rel="noopener"><span class="k">Dataset</span><b>HC3</b><span>Human vs ChatGPT question-and-answer replies (Hugging Face)</span></a>
+    <a class="link" href="https://huggingface.co/datasets/artnitolog/llm-generated-texts" target="_blank" rel="noopener"><span class="k">Dataset</span><b>LLM-generated texts</b><span>Essays by GPT-4, Claude 3, Llama 3 and Command R+ (Hugging Face)</span></a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Pravesh Gedon Sharma (B240019) and Ankit Rawat (B320032), Department of CSE, NIT Sikkim, 2026</span>
+  <span>A result is a hint, not proof. Short texts are always uncertain.</span>
+</div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* Chart: accuracy vs length, from results/moe_baseline_comparison.csv and results/moe_routed_metrics.csv. Redrawn to fit the screen. */
+function drawChart() {
+  const svg = $('chart'), cw = Math.max(300, Math.round(svg.parentElement.clientWidth - 44 || 900));
+  const pts = [['25', 67.42, 86.06], ['50', 83.28, 93.12], ['100', 94.10, 95.20], ['150', 97.40, 95.58], ['200', 98.36, 97.62], ['Full', 99.26, 98.96]];
+  const narrow = cw < 560, W = cw, H = narrow ? 290 : 350, L = narrow ? 44 : 56, R = narrow ? 18 : 28, T = 26, B = 50, yMin = 60, yMax = 100;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const P = narrow ? 18 : 24, x = i => L + P + i * (W - L - R - 2 * P) / (pts.length - 1);
+  const y = v => T + (yMax - v) / (yMax - yMin) * (H - T - B);
+  let s = '';
+  for (let v = yMin; v <= yMax; v += 10) s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
+  pts.forEach((p, i) => s += `<text x="${x(i)}" y="${H - B + 26}" text-anchor="middle">${p[0]}</text>`);
+  s += `<text x="${W - R}" y="${H - 4}" text-anchor="end">${narrow ? 'words read' : 'words read from the start of each essay'}</text>`;
+  const line = k => pts.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p[k])}`).join('');
+  s += `<path class="base" d="${line(1)}"/><path class="moe" d="${line(2)}"/>`;
+  pts.forEach((p, i) => {
+    s += `<circle class="dot-b" cx="${x(i)}" cy="${y(p[1])}" r="4.5"/><circle class="dot-m" cx="${x(i)}" cy="${y(p[2])}" r="5"/>`;
+    if (narrow && i > 1) return;
+    const moeAbove = p[2] >= p[1];
+    s += `<text class="vl" x="${x(i)}" y="${y(p[2]) + (moeAbove ? -13 : 22)}" text-anchor="middle">${p[2].toFixed(1)}</text>`;
+    s += narrow
+      ? `<text x="${x(i) + 11}" y="${y(p[1]) + 4}" text-anchor="start">${p[1].toFixed(1)}</text>`
+      : `<text x="${x(i)}" y="${y(p[1]) + (moeAbove ? 22 : -13)}" text-anchor="middle">${p[1].toFixed(1)}</text>`;
+  });
+  svg.innerHTML = s;
+}
+drawChart();
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawChart, 120); });
+
+$('morefigs').onclick = e => { const open = $('figs').classList.toggle('open'); e.currentTarget.textContent = open ? 'Show fewer figures' : 'Show all 10 figures'; };
+$('copy').onclick = async e => {
+  const t = $('cmd').innerText.split('\n').filter(l => l && !l.startsWith('#')).join('\n');
+  try { await navigator.clipboard.writeText(t); e.target.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren($('cmd')); e.target.textContent = 'Press Ctrl+C'; }
+  setTimeout(() => e.target.textContent = 'Copy', 1800);
+};
+</script>
+</body>
+</html>

@@ -62,7 +62,7 @@ header.top .wrap{display:flex;align-items:center;gap:24px;padding-block:16px;fle
 @media(max-width:600px){.top nav{margin-left:0;gap:4px;font-size:15px}.top nav a{padding:7px 11px}.top nav a.gh{display:none}}
 
 /* ---------- page 1: checker ---------- */
-.hero{background:var(--brand-soft);border-bottom:1px solid var(--line)}
+.hero{background:var(--bg)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"intro panel" "facts panel";grid-template-rows:auto 1fr;column-gap:52px;padding-block:56px 64px;align-items:start}
 .intro{grid-area:intro}.facts-wrap{grid-area:facts}.panel{grid-area:panel}
 @media(max-width:920px){.hero .wrap{grid-template-columns:1fr;grid-template-areas:"intro" "panel" "facts";row-gap:28px;padding-block:36px 48px}.lede{margin-bottom:0}}

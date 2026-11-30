@@ -16,6 +16,7 @@ from typing import Optional, Type
 from pydantic import BaseModel, Field
 from langchain_core.tools import BaseTool
 from inference import load_artifacts, predict_text, predict_batch
+from moe.predict_moe import predict as moe_predict
 
 _ARTIFACTS = None
 
@@ -27,7 +28,7 @@ def get_artifacts():
 
 class ClassifyInput(BaseModel):
     text: str = Field(description="Essay / passage text to classify as Human-Written or AI-Generated")
-    model: str = Field(default="lr", description="Classifier: 'lr' = Logistic Regression, 'svm' = Linear SVM (Calibrated)")
+    model: str = Field(default="lr", description="Classifier: 'lr' = Logistic Regression, 'svm' = Linear SVM (Calibrated), 'moe' = length-gated Mixture-of-Experts (best on short text)")
     stylometrics: bool = Field(default=False, description="Include stylometric features (TTR, burstiness, Flesch) in result")
 
 class AIHumanClassifierTool(BaseTool):
@@ -36,15 +37,21 @@ class AIHumanClassifierTool(BaseTool):
         "Classify whether a text passage is Human-Written or AI-Generated. "
         "Uses a Dual TF-IDF model (word 1-2 grams + char_wb 3-5 grams, 75k features) "
         "trained on 20,000 essays (16k train / 4k val, 99%+ test accuracy). "
-        "Input: text (required), model ('lr' or 'svm'), stylometrics (bool). "
+        "Input: text (required), model ('lr', 'svm' or 'moe'; use 'moe' for short text), stylometrics (bool). "
         "Returns predicted_label, probability_ai (0-1), confidence, and optional stylometrics."
     )
     args_schema: Type[ClassifyInput] = ClassifyInput
 
     def _run(self, text: str, model: str = "lr", stylometrics: bool = False) -> str:
+        import json
+        model = model.lower()
+        if model == "moe":
+            r = moe_predict(text)
+            if stylometrics:
+                r["stylometrics"] = predict_text(text, get_artifacts(), show_stylometrics=True)["stylometrics"]
+            return json.dumps(r, indent=2)
         art = get_artifacts()
         r = predict_text(text, art, model=model, show_stylometrics=stylometrics)
-        import json
         return json.dumps(r, indent=2)
 
 # singleton for agents

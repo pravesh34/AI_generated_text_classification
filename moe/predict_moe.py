@@ -14,7 +14,10 @@ Usage:
 import json
 import os
 import sys
+from functools import lru_cache
+
 import joblib
+import numpy as np
 from scipy.sparse import hstack
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -24,13 +27,31 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 MODELS = os.path.join(ROOT, "models", "moe")
 
 
+@lru_cache(maxsize=None)
+def _load_expert(bucket: str):
+    return joblib.load(os.path.join(MODELS, f"expert_{bucket}.pkl"))
+
+
+@lru_cache(maxsize=1)
+def _load_gate():
+    gate_path = os.path.join(MODELS, "type_gate.pkl")
+    return joblib.load(gate_path) if os.path.exists(gate_path) else None
+
+
+@lru_cache(maxsize=1)
+def _load_thresholds():
+    th_path = os.path.join(MODELS, "thresholds.json")
+    if not os.path.exists(th_path):
+        return None
+    with open(th_path) as f:
+        return json.load(f)
+
+
 def _threshold(bucket: str, n: int) -> float:
     """Length-adaptive threshold. Short expert fitted per length on calib half:
     25w->0.32, 50w->0.40, 100w->0.56, 150w->0.64; linear approx below."""
-    th_path = os.path.join(MODELS, "thresholds.json")
-    if os.path.exists(th_path):
-        with open(th_path) as f:
-            cfg = json.load(f)
+    cfg = _load_thresholds()
+    if cfg:
         if bucket == "short" and "short_formula" in cfg:
             fm = cfg["short_formula"]
             return float(min(fm["high"], max(fm["low"], fm["intercept"] + fm["slope"] * n)))
@@ -42,18 +63,16 @@ def _threshold(bucket: str, n: int) -> float:
 def predict(text: str):
     n = word_count(text)
     bucket = length_bucket(n)
-    ex = joblib.load(os.path.join(MODELS, f"expert_{bucket}.pkl"))
+    ex = _load_expert(bucket)
     X = hstack([ex["word_vec"].transform([text]), ex["char_vec"].transform([text])]).tocsr()
     prob_ai = float(ex["clf"].predict_proba(X)[0, 1])
     th = _threshold(bucket, n)
     label = "AI-Generated" if prob_ai >= th else "Human-Written"
     # type gate
     type_label, type_conf = "unknown", 0.0
-    gate_path = os.path.join(MODELS, "type_gate.pkl")
-    if os.path.exists(gate_path):
-        gate = joblib.load(gate_path)
+    gate = _load_gate()
+    if gate is not None:
         feats = extract_type_features(text)
-        import numpy as np
         Xg = np.array([[feats[k] for k in gate["features"]]])
         type_label = gate["clf"].predict(Xg)[0]
         type_conf = float(gate["clf"].predict_proba(Xg).max())

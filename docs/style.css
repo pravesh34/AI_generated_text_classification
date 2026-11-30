@@ -3,9 +3,9 @@
    verdicts are green (person) or indigo (AI). Warm beige ground, light header and footer. */
 /* Palette: warm beige page, cream panels, warm near-black ink. Meaningful colors (verdicts, experts) softened for beige. */
 :root{
-  --bg:#F6F1E7; --surface:#FFFCF6; --ink:#2B2620; --ink-2:#4C463C; --muted:#6F675A; --line:#E2D9C6; --track:#EAE2D2;
-  --head-bg:#EFE7D7; --hover:rgba(43,38,32,.07);
-  --brand:#2B2620; --brand-soft:#EFE7D7; --btn:#2B2620; --btn-ink:#FFFCF6;
+  --bg:#FAF7F1; --surface:#FFFEFB; --ink:#2B2620; --ink-2:#4C463C; --muted:#6F675A; --line:#E9E1D3; --track:#EFE8DC;
+  --head-bg:#F4EEE3; --hover:rgba(43,38,32,.06);
+  --brand:#2B2620; --brand-soft:#F4EEE3; --btn:#2B2620; --btn-ink:#FFFEFB;
   --human:#2E7650; --human-soft:#E4F0E5;
   --ai:#4B3FC4; --ai-soft:#ECE8FA;
   --short:#2A7C76; --short-soft:#E0EFEA;

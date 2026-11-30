@@ -6,9 +6,17 @@
 <title>Human or AI? — MoE Text Classifier | NIT Sikkim</title>
 <meta name="description" content="Paste any text and see if a human or an AI wrote it. A Mixture-of-Experts classifier that stays accurate on short text: 86.1% at 25 words, 98.5% on unseen chat. NIT Sikkim CSE."/>
 <meta name="theme-color" content="#FAFAF7"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Human or AI? Paste any text and see"/>
+<meta property="og:description" content="A Mixture-of-Experts detector that stays accurate on short text: 86.1% at 25 words, 98.5% on unseen chat."/>
+<meta property="og:url" content="https://pravesh34.github.io/AI_generated_text_classification/"/>
+<meta property="og:image" content="https://pravesh34.github.io/AI_generated_text_classification/assets/og.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='10' height='10' rx='3' fill='%23FF9B7A'/%3E%3Ccircle cx='18' cy='6' r='5' fill='%23CDBEFF'/%3E%3Ccircle cx='6' cy='18' r='5' fill='%23D9F36A'/%3E%3Crect x='13' y='13' width='10' height='10' rx='3' fill='%23A8DCFF'/%3E%3C/svg%3E"/>
+<script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#FAFAF7; --card:#FFFFFF; --ink:#111111; --ink2:#3A3A37; --muted:#6B6B66; --line:#E8E6E0;
@@ -47,17 +55,15 @@ nav .in{display:flex;align-items:center;gap:28px;height:68px}
 @media(max-width:760px){.links{display:none}nav .btn{margin-left:auto}}
 
 /* hero */
-.hero{padding:72px 0 40px;text-align:center;position:relative;overflow:hidden}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;background:#fff;border:1px solid var(--line);padding:7px 14px;border-radius:999px;color:var(--ink2)}
-.eyebrow b{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(22,163,106,.15)}
-h1{font-family:var(--display);font-weight:800;font-size:clamp(44px,8vw,96px);line-height:.98;letter-spacing:-.032em;margin:24px auto 20px;max-width:900px}
+.hero{padding:84px 0 40px;text-align:center;position:relative;overflow:hidden}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(44px,8vw,96px);line-height:.98;letter-spacing:-.032em;margin:0 auto 22px;max-width:900px}
 h1 .hl{position:relative;white-space:nowrap}
 h1 .hl::after{content:"";position:absolute;left:-.04em;right:-.04em;bottom:.06em;height:.32em;background:var(--lime);z-index:-1;border-radius:.12em;transform:rotate(-1.2deg)}
 .sub{font-size:clamp(17px,2vw,20px);color:var(--ink2);max-width:620px;margin:0 auto}
 .shape{position:absolute;z-index:-1;pointer-events:none}
 .s1{width:120px;height:120px;border-radius:50%;background:var(--lilac);top:90px;left:-30px}
 .s2{width:90px;height:90px;border-radius:24px;background:var(--coral);top:160px;right:4%;transform:rotate(14deg)}
-.s3{width:56px;height:56px;border-radius:50%;background:var(--sky);top:40px;right:22%}
+.s3{width:56px;height:56px;border-radius:50%;background:var(--sky);top:18px;right:15%}
 @media(max-width:760px){.s1,.s2{display:none}.s3{opacity:.6}}
 
 /* playground */
@@ -155,7 +161,7 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(34px,5vw,56px);lin
 .figs{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .fig{margin:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column}
 .fig a{display:block;border-radius:14px;overflow:hidden;background:#fff}
-.fig img{width:100%;transition:transform .4s}
+.fig img{width:100%;height:auto;transition:transform .4s}
 .fig a:hover img{transform:scale(1.02)}
 .fig figcaption{padding:14px 8px 6px;font-weight:600;font-size:16px}
 .fig figcaption span{display:inline-block;font-size:12px;font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin-right:8px;color:var(--muted);vertical-align:2px}
@@ -191,9 +197,9 @@ footer .in{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;al
 footer .big{font:800 clamp(28px,4vw,40px)/1 var(--display);letter-spacing:-.04em;margin:0 0 10px}
 footer p{margin:0;color:var(--muted);font-size:14px;max-width:520px}
 
-.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
-.reveal.on{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.js .reveal.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.js .reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -209,7 +215,6 @@ footer p{margin:0;color:var(--muted);font-size:14px;max-width:520px}
 <header class="hero" id="top">
   <span class="shape s1"></span><span class="shape s2"></span><span class="shape s3"></span>
   <div class="in">
-    <span class="eyebrow"><b></b>NIT Sikkim · CSE course project 2026</span>
     <h1>Did a human write this, or <span class="hl">an AI?</span></h1>
     <p class="sub">Paste an essay, a short answer or even a one-line chat message. Our model checks it in about a second, and it stays accurate on short text, where most detectors fail.</p>
 
@@ -273,16 +278,16 @@ footer p{margin:0;color:var(--muted);font-size:14px;max-width:520px}
   <h2 class="reveal">The receipts.</h2>
   <p class="lede reveal">Click any chart to open it full size.</p>
   <div class="figs" id="figs">
-    <figure class="fig reveal"><a href="./figures/moe_accuracy_vs_length.png" target="_blank" rel="noopener"><img loading="lazy" src="./figures/moe_accuracy_vs_length.png" alt="Accuracy vs text length, baseline vs MoE"></a><figcaption><span>Fig 1</span>Accuracy vs text length</figcaption><p>The MoE beats the baseline at every short length: 67.4% → 86.1% at 25 words. The curves meet after about 150 words.</p></figure>
-    <figure class="fig reveal"><a href="./figures/moe_architecture.png" target="_blank" rel="noopener"><img loading="lazy" src="./figures/moe_architecture.png" alt="MoE architecture diagram"></a><figcaption><span>Fig 2</span>Architecture</figcaption><p>Length gate → 3 TF-IDF + LR experts, plus a type gate for chat/casual/essay.</p></figure>
-    <figure class="fig reveal"><a href="./figures/moe_cross_domain.png" target="_blank" rel="noopener"><img loading="lazy" src="./figures/moe_cross_domain.png" alt="Cross-domain generalization"></a><figcaption><span>Fig 3</span>Text it never trained on</figcaption><p>Unseen HC3 chat: 48.6% → 98.5%. Modern LLM holdout: 85.5% → 95.7%.</p></figure>
-    <figure class="fig reveal"><a href="./figures/moe_pr_flip.png" target="_blank" rel="noopener"><img loading="lazy" src="./figures/moe_pr_flip.png" alt="Precision and recall at 25 words"></a><figcaption><span>Fig 4</span>Fewer false accusations</figcaption><p>At 25 words the baseline calls almost everything AI (precision 0.53). The MoE's AI calls are right 93% of the time.</p></figure>
-    <figure class="fig more"><a href="./figures/moe_experts.png" target="_blank" rel="noopener"><img loading="lazy" src="./figures/moe_experts.png" alt="Per-expert validation"></a><figcaption><span>Fig 5</span>Per-expert validation</figcaption><p>Short 97.0%, long 98.2%, very long 98.4%. F1 is at least 0.97 and AUC at least 0.996 for every expert.</p></figure>
-    <figure class="fig more"><a href="./figures/moe_type_gate.png" target="_blank" rel="noopener"><img loading="lazy" src="./figures/moe_type_gate.png" alt="Type gate"></a><figcaption><span>Fig 6</span>Type gate</figcaption><p>80.5% overall. Essays are easiest (F1 0.91); casual text overlaps with both chat and essays.</p></figure>
-    <figure class="fig more"><a href="./figures/model_comparison.png" target="_blank" rel="noopener"><img loading="lazy" src="./figures/model_comparison.png" alt="Baseline model comparison"></a><figcaption><span>Fig 7</span>Baseline models</figcaption><p>Naive Bayes 95.55%, LR 99.25%, SVM 99.52% on full text.</p></figure>
-    <figure class="fig more"><a href="./figures/confusion_matrices.png" target="_blank" rel="noopener"><img loading="lazy" src="./figures/confusion_matrices.png" alt="Confusion matrices"></a><figcaption><span>Fig 8</span>Confusion matrices</figcaption><p>5,000 held-out essays. LR: 37 errors · SVM: 21 errors.</p></figure>
-    <figure class="fig more"><a href="./figures/roc_curves.png" target="_blank" rel="noopener"><img loading="lazy" src="./figures/roc_curves.png" alt="ROC curves"></a><figcaption><span>Fig 9</span>ROC curves</figcaption><p>AUC 0.9994 (LR) and 0.9995 (SVM) on full-length text.</p></figure>
-    <figure class="fig more"><a href="./figures/flow_train.png" target="_blank" rel="noopener"><img loading="lazy" src="./figures/flow_train.png" alt="Training workflow"></a><figcaption><span>Fig 10</span>Training workflow</figcaption><p>Balanced 20k → 16k/4k split → 75k TF-IDF features → LR/SVM → saved .pkl. About 33 seconds.</p></figure>
+    <figure class="fig reveal"><a href="./figures/moe_accuracy_vs_length.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1476" height="651" src="./figures/moe_accuracy_vs_length.png" alt="Accuracy vs text length, baseline vs MoE"></a><figcaption><span>Fig 1</span>Accuracy vs text length</figcaption><p>The MoE beats the baseline at every short length: 67.4% → 86.1% at 25 words. The curves meet after about 150 words.</p></figure>
+    <figure class="fig reveal"><a href="./figures/moe_architecture.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="3217" height="1779" src="./figures/moe_architecture.png" alt="MoE architecture diagram"></a><figcaption><span>Fig 2</span>Architecture</figcaption><p>Length gate → 3 TF-IDF + LR experts, plus a type gate for chat/casual/essay.</p></figure>
+    <figure class="fig reveal"><a href="./figures/moe_cross_domain.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1326" height="606" src="./figures/moe_cross_domain.png" alt="Cross-domain generalization"></a><figcaption><span>Fig 3</span>Text it never trained on</figcaption><p>Unseen HC3 chat: 48.6% → 98.5%. Modern LLM holdout: 85.5% → 95.7%.</p></figure>
+    <figure class="fig reveal"><a href="./figures/moe_pr_flip.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1176" height="651" src="./figures/moe_pr_flip.png" alt="Precision and recall at 25 words"></a><figcaption><span>Fig 4</span>Fewer false accusations</figcaption><p>At 25 words the baseline calls almost everything AI (precision 0.53). The MoE's AI calls are right 93% of the time.</p></figure>
+    <figure class="fig more"><a href="./figures/moe_experts.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1776" height="591" src="./figures/moe_experts.png" alt="Per-expert validation"></a><figcaption><span>Fig 5</span>Per-expert validation</figcaption><p>Short 97.0%, long 98.2%, very long 98.4%. F1 is at least 0.97 and AUC at least 0.996 for every expert.</p></figure>
+    <figure class="fig more"><a href="./figures/moe_type_gate.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1326" height="606" src="./figures/moe_type_gate.png" alt="Type gate"></a><figcaption><span>Fig 6</span>Type gate</figcaption><p>80.5% overall. Essays are easiest (F1 0.91); casual text overlaps with both chat and essays.</p></figure>
+    <figure class="fig more"><a href="./figures/model_comparison.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="2053" height="576" src="./figures/model_comparison.png" alt="Baseline model comparison"></a><figcaption><span>Fig 7</span>Baseline models</figcaption><p>Naive Bayes 95.55%, LR 99.25%, SVM 99.52% on full text.</p></figure>
+    <figure class="fig more"><a href="./figures/confusion_matrices.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1776" height="726" src="./figures/confusion_matrices.png" alt="Confusion matrices"></a><figcaption><span>Fig 8</span>Confusion matrices</figcaption><p>5,000 held-out essays. LR: 37 errors · SVM: 21 errors.</p></figure>
+    <figure class="fig more"><a href="./figures/roc_curves.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="1176" height="876" src="./figures/roc_curves.png" alt="ROC curves"></a><figcaption><span>Fig 9</span>ROC curves</figcaption><p>AUC 0.9994 (LR) and 0.9995 (SVM) on full-length text.</p></figure>
+    <figure class="fig more"><a href="./figures/flow_train.png" target="_blank" rel="noopener"><img loading="lazy" decoding="async" width="990" height="587" src="./figures/flow_train.png" alt="Training workflow"></a><figcaption><span>Fig 10</span>Training workflow</figcaption><p>Balanced 20k → 16k/4k split → 75k TF-IDF features → LR/SVM → saved .pkl. About 33 seconds.</p></figure>
   </div>
   <div class="center"><button class="btn btn-ghost" id="morefigs">Show all 10 figures</button></div>
 </div></section>
@@ -398,16 +403,19 @@ go.onclick = () => run();
 
 const UNAVAILABLE = '<p class="err">The live model isn\'t reachable right now. You can run it on your own laptop instead: see <a href="#run">Run it</a>.</p>';
 
+/* On the Vercel deployment the API is same-origin; everywhere else (GitHub Pages, local preview) call Vercel directly. */
+const API = location.hostname.endsWith('vercel.app') ? '/api/predict' : 'https://moe-text-classifier-pravesh12.vercel.app/api/predict';
+const post = (text, ms) => fetch(API, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text}), signal: AbortSignal.timeout(ms)});
+
 async function classify(text) {
-  const urls = ['/api/predict', 'https://moe-text-classifier-pravesh12.vercel.app/api/predict'];
-  for (const u of urls) {
-    try {
-      const r = await fetch(u, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text})});
-      if (r.ok) return await r.json();
-    } catch (e) { /* try next */ }
-  }
-  return null;
+  try { const r = await post(text, 30000); return r.ok ? await r.json() : null; }
+  catch (e) { return null; }
 }
+
+/* The serverless function loads its models on the first request (~4 s cold vs ~0.4 s warm).
+   Warm it up quietly once the page is idle so the first real check feels instant. */
+const warm = () => post('warm up', 30000).catch(() => {});
+('requestIdleCallback' in window) ? requestIdleCallback(warm, {timeout: 2500}) : setTimeout(warm, 1200);
 
 async function run() {
   const text = txt.value.trim();

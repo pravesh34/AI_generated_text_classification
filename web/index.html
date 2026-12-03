@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta name="color-scheme" content="light"/>
+<meta name="color-scheme" content="dark"/>
+<meta name="theme-color" content="#0B3B44"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>Human vs AI Text Classifier</title>
 <meta name="description" content="Paste any text and see whether a person or an AI wrote it. A length-gated Mixture-of-Experts classifier that stays accurate on short text: 86.1% at 25 words, 98.5% on held-out chat answers."/>
@@ -12,13 +13,16 @@
 <meta property="og:url" content="https://pravesh34.github.io/AI_generated_text_classification/"/>
 <meta property="og:image" content="https://pravesh34.github.io/AI_generated_text_classification/assets/og.png"/>
 <meta name="twitter:card" content="summary_large_image"/>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232B2620'/%3E%3Crect x='7' y='8' width='4' height='16' rx='1.5' fill='%235CC2BA'/%3E%3Crect x='14' y='8' width='4' height='16' rx='1.5' fill='%23EFA762'/%3E%3Crect x='21' y='8' width='4' height='16' rx='1.5' fill='%23D493D8'/%3E%3C/svg%3E"/>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B3B44'/%3E%3Crect x='7' y='8' width='4' height='16' rx='1.5' fill='%237BE0C3'/%3E%3Crect x='14' y='8' width='4' height='16' rx='1.5' fill='%23F7C66B'/%3E%3Crect x='21' y='8' width='4' height='16' rx='1.5' fill='%23FF8A6B'/%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<!-- Fontshare serves one family per stylesheet link: Array (headlines) and Satoshi (text) -->
+<link href="https://api.fontshare.com/v2/css?f[]=array@400,600&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+<div class="bg" aria-hidden="true"></div>
 
 <header class="top"><div class="wrap">
   <a class="name" href="./index.html"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Human vs AI Text Classifier</a>
@@ -30,14 +34,17 @@
 </div></header>
 
 <main class="hero"><div class="wrap">
+  <div class="stage" data-mode="idle">
+    <canvas id="brain" aria-hidden="true"></canvas>
+  </div>
   <div class="intro">
     <h1>Was this written by a person or by an AI?</h1>
-    <p class="lede">Paste any text, from a one-line chat message to a full essay. The classifier sends it to an expert trained on text of that length, which is why it still works on short answers.</p>
+    <p class="lede">Paste anything from a one-line chat message to a full essay. Each text goes to an expert trained on that length, so even short answers get a reliable call.</p>
   </div>
 
   <div class="panel" id="live">
     <label for="txt" class="sr">Text to check</label>
-    <textarea id="txt" placeholder="Paste or type some text here…"></textarea>
+    <textarea id="txt" placeholder="Paste or type some text here…  (Ctrl/⌘ + Enter to check)"></textarea>
     <div class="gate">
       <div class="read"><span id="wc"><b>0</b> words</span><span id="route">Goes to: <b>—</b></span></div>
       <div class="ruler" id="ruler" aria-hidden="true"></div>
@@ -48,7 +55,7 @@
         <button type="button" data-ex="essay">Student essay</button>
         <button type="button" data-ex="ai">AI-written essay</button>
       </div>
-      <button class="go" id="go" type="button">Check text</button>
+      <button class="go" id="go" type="button"><span id="golabel">Check text</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
     <div class="status" id="status" hidden></div>
     <div class="result" id="result" hidden aria-live="polite"></div>
@@ -56,21 +63,23 @@
 
   <div class="facts-wrap">
     <dl class="facts">
-      <div><dt>86.1%</dt><dd>accuracy on just the first 25 words of an essay. A single model gets 67.4%.</dd></div>
-      <div><dt>98.5%</dt><dd>on held-out HC3 chat answers. A single model gets 48.6%.</dd></div>
-      <div><dt>99.0%</dt><dd>on full-length essays, level with the single model.</dd></div>
+      <div><dt>86.1%</dt><dd>on just the first 25 words of an essay <span>single model: 67.4%</span></dd></div>
+      <div><dt>98.5%</dt><dd>on held-out chat answers <span>single model: 48.6%</span></dd></div>
+      <div><dt>99.0%</dt><dd>on full-length essays <span>single model: 99.3%</span></dd></div>
     </dl>
-    <a class="more-link" href="./about.html">See the results, method and report →</a>
+    <a class="more-link" href="./about.html">How it works →</a>
   </div>
 </div></main>
 
 <footer><div class="wrap">
-  <span>Pravesh Gedon Sharma (B240019) and Ankit Rawat (B320032), Department of CSE, NIT Sikkim, 2026</span>
-  <span>A result is a hint, not proof. Short texts are always uncertain.</span>
+  <span>Pravesh Gedon Sharma &amp; Ankit Rawat · NIT Sikkim · 2026</span>
+  <span>A result is a hint, not proof.</span>
 </div></footer>
 
+<script src="./brain.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+const brain = window.Brain ? Brain.mount($('brain'), { size: 0.46, cy: 0.54 }) : { setMode() {} };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* Routing rules, mirrored from moe/type_features.py and models/moe/thresholds.json */
@@ -107,7 +116,7 @@ function updateGate() {
   const idx = n === 0 ? -1 : n < 25 ? 0 : n <= 150 ? 1 : n <= 400 ? 2 : 3;
   segs.forEach((s, i) => s.classList.toggle('on', i === idx || (idx === 0 && i === 1) || (idx === 1 && i === 0)));
 }
-txt.addEventListener('input', updateGate);
+txt.addEventListener('input', () => { updateGate(); if (brain.mode !== 'idle' && brain.mode !== 'think') brain.setMode('idle'); });
 
 /* Examples */
 const EXAMPLES = {
@@ -132,15 +141,17 @@ const warm = () => post('warm up', 30000).catch(() => {});
 
 const statusEl = $('status'), resultEl = $('result'), go = $('go');
 function showStatus(html) { resultEl.hidden = true; statusEl.hidden = false; statusEl.innerHTML = html; }
+const busy = on => { go.disabled = on; go.classList.toggle('busy', on); $('golabel').textContent = on ? 'Checking…' : 'Check text'; };
 
 async function run() {
   const text = txt.value.trim();
   if (!text) { showStatus('Paste or type some text first.'); txt.focus(); return; }
-  go.disabled = true; go.textContent = 'Checking…';
-  showStatus('Checking…');
+  busy(true); brain.setMode('think');
+  showStatus('<span class="spin"></span>Routing your text to the right expert and scoring it…');
   const j = await classify(text);
-  go.disabled = false; go.textContent = 'Check text';
+  busy(false);
   if (!j || typeof j.prob_ai !== 'number') {
+    brain.setMode('idle');
     showStatus('The live classifier is not responding. Try again in a minute, or see <a href="./about.html#run">how to run it on your own computer</a>.');
     return;
   }
@@ -150,6 +161,7 @@ async function run() {
   const e = EXPERT(n);
   const caution = n < 25 ? 'Fewer than 25 words: there is very little to go on, so treat this as a weak hint.'
                 : n <= 50 ? 'Under 50 words: short text is harder to judge. Check the probability before trusting the label.' : '';
+  brain.setMode(isAI ? 'ai' : 'human');
   statusEl.hidden = true; resultEl.hidden = false;
   resultEl.innerHTML = `
     <div class="verdict ${isAI ? 'v-ai' : 'v-human'}">
@@ -161,7 +173,7 @@ async function run() {
       <span class="zone za" style="width:${(1 - th) * 100}%"></span>
       <span class="cut" style="left:${th * 100}%"></span>
       <span class="cutlab" style="left:${th * 100}%">cutoff ${th.toFixed(2)}</span>
-      <span class="dot" id="dot" style="left:${th * 100}%;background:var(${isAI ? '--ai' : '--human'})"></span>
+      <span class="dot" id="dot" style="left:${th * 100}%;background:var(${isAI ? '--ai' : '--human'});color:var(${isAI ? '--ai' : '--human'})"></span>
       <div class="ends"><span>0 · person</span><span>1 · AI</span></div>
     </div>
     <div class="meta">

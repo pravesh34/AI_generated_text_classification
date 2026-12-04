@@ -145,18 +145,42 @@ To retrain the single-model baseline, run `./run.sh --train`. Retraining overwri
 ## Project structure
 
 ```text
-moe/         Mixture-of-experts training and prediction
-src/         Preprocessing and text features
-serving/     Inference engine, REST API, CLI, example texts
-scripts/     Baseline training and local website server
-models/      Trained models
-notebooks/   Exploration and experiments
-results/     Metrics and figures
-web/         Website and serverless API (Vercel)
-assets/      README images
-data/        Samples and data notes
-run.sh       Start the website locally (macOS / Linux)
+AI_generated_text_classification/
+├── run.sh                   Start the website on macOS / Linux
+├── requirements.txt         Packages to run the website (4)
+├── requirements-api.txt     Extra packages for the optional REST API and tests
+├── requirements-train.txt   Extra packages for training and notebooks
+│
+├── models/                  Trained models, ready to use
+│   └── moe/                 The three length experts, type gate and thresholds
+├── moe/                     Mixture-of-experts code: predict, train, calibrate, download data
+├── src/                     Text cleaning and features shared by training and prediction
+├── scripts/                 serve_site.py (local website) and train_baseline.py
+├── serving/                 Single-model engine, optional REST API, CLI and example texts
+│
+├── web/                     Website and the serverless API deployed to Vercel
+│   ├── index.html, about.html, style.css, brain.js
+│   ├── api/predict.py       Prediction endpoint, also used by the local website
+│   └── src/, moe/           Copies of the code the deployed endpoint needs
+│
+├── notebooks/               Experiments 01 to 06, from data exploration to evaluation
+├── results/                 Metrics (CSV, JSON) and figures
+├── data/                    Small samples and notes on getting the full data
+├── final_report/build/      Scripts that built the project report
+└── assets/                  Images used in this README
 ```
+
+**Where to start**
+
+| I want to | Look at |
+|---|---|
+| Run the website | `run.sh`, `scripts/serve_site.py`, `web/` |
+| See how a prediction is made | `moe/predict_moe.py` |
+| Change the website | `web/index.html`, `web/brain.js`, `web/style.css` |
+| Retrain the models | `moe/train_moe.py`, `moe/calibrate_thresholds.py`, `scripts/train_baseline.py` |
+| Check the numbers | `results/` and `notebooks/06_evaluation_ablation_and_comparison.ipynb` |
+
+Keep `src/preprocessing.py` where it is: the saved models refer to it by that path and will not load if it moves.
 
 ## Limitations
 

@@ -1,10 +1,10 @@
 """
-test/langchain_tool.py — LangChain tool wrapper around the TF-IDF model.
+serving/langchain_tool.py — LangChain tool wrapper around the TF-IDF model.
 Lets any LangChain agent call `ai_human_classifier` as a tool.
 No LLM key needed for the tool itself; plug it into a real LLM agent later.
 
 Install: pip install langchain-core
-Run demo: venv/bin/python test/langchain_tool.py
+Run demo: venv/bin/python serving/langchain_tool.py
 """
 import sys
 from pathlib import Path
@@ -76,10 +76,10 @@ def run_demo():
     print(f"Tool: {ai_human_classifier.name}")
     print(f"Description: {ai_human_classifier.description[:120]}...\n")
     examples = [
-        ("Human essay (typos)", Path(ROOT/"test/example_texts/human_essay_school.txt").read_text()[:600]),
-        ("AI essay (structured)", Path(ROOT/"test/example_texts/ai_essay_distance_learning.txt").read_text()[:600]),
-        ("Real Human (test.csv)", Path(ROOT/"test/example_texts/human_real_01.txt").read_text()[:600]),
-        ("Real AI (test.csv)", Path(ROOT/"test/example_texts/ai_real_01.txt").read_text()[:600]),
+        ("Human essay (typos)", Path(ROOT/"serving/example_texts/human_essay_school.txt").read_text()[:600]),
+        ("AI essay (structured)", Path(ROOT/"serving/example_texts/ai_essay_distance_learning.txt").read_text()[:600]),
+        ("Real Human (test.csv)", Path(ROOT/"serving/example_texts/human_real_01.txt").read_text()[:600]),
+        ("Real AI (test.csv)", Path(ROOT/"serving/example_texts/ai_real_01.txt").read_text()[:600]),
     ]
     for name, txt in examples:
         print(f"--- {name} ---")

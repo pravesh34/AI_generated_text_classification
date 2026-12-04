@@ -41,15 +41,8 @@ models/*.safetensors
 models/*.pkl
 models/*.joblib
 
-# PDF reports — ONLY the consolidated report is tracked; all older/duplicate
-# PDFs (root, reports/, docs/reports/, web/reports/) stay on disk but out of Git.
-# Rebuild the consolidated file by merging the sources (see reports/README.md).
+# PDFs stay local
 *.pdf
-!reports/Full_Report.pdf
-!docs/reports/Full_Report.pdf
-!web/reports/Full_Report.pdf
-# The consolidated academic report (rebuilt via final_report/build/build.py)
-!final_report/Final_Consolidated_Project_Report.pdf
 
 # PDF generator scripts — removed from Git, kept on this machine
 make_*.py
@@ -77,9 +70,9 @@ web/api/index.html
 htmlcov/
 
 # Inference outputs (regenerable)
-test/results/
-test/results_svm/
+serving/results/
+serving/results_svm/
 api.log
 streamlit.log
 results/example_test_set.csv
-test/example_test_set.csv
+serving/example_test_set.csv

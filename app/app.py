@@ -297,7 +297,7 @@ if page == "Inference":
                 elif mode == "Baseline Logistic Regression":
                     r = predict_baseline(user_text, baseline, "lr")
                     if not r:
-                        st.info("Baseline models not found in `models/`. Run `train_baseline.py` or notebook 03.")
+                        st.info("Baseline models not found in `models/`. Run `scripts/train_baseline.py` or notebook 03.")
                     else:
                         (st.error if r["label"] == "AI-Generated" else st.success)(f"**{r['label']}** — P(AI)={r['prob_ai']*100:.2f}%")
                 elif mode == "Baseline Linear SVM":
@@ -472,12 +472,12 @@ elif page == "Figures":
             "Median length (363w) falls in the long bucket (151–400w), so the long expert receives the majority of original training data. Short texts (≤150w) are in the left tail and required additional HC3 short Q&A data and truncation augmentation. Cutoffs 150 and 400 were derived from this distribution and length-ablation results.",
         ),
         "flow_train.png": (
-            "Figure 12 — Training Workflow (train_baseline.py, 11 steps, 33s)",
+            "Figure 12 — Training Workflow (scripts/train_baseline.py, 11 steps, 33s)",
             "Steps: (1) Load train.csv (290k) + test.csv (97k). (2) Balanced sample 10k + 10k = 20k (random_state=42). (3) Stratified split 16k train / 4k validation (50% AI in both). (4) Preprocess: NFKC normalization + lowercase. (5) TF-IDF: Word (1,2) 25k + Char char_wb (3,5) 50k, hstack to 16k × 75k sparse matrix. (6) Train NB / Logistic Regression (C=1.5) / Linear SVM (C=1.0, cv=3). (7) Evaluate on validation (4k) + held-out test (5k) and save models/*.pkl. Result: accuracy 99%+, AUC 0.999.",
             "The pipeline is stratified and reproducible in 33 seconds on CPU (no GPU required). Sparse TF-IDF keeps memory efficient. Saved .pkl artifacts (models/*.pkl, models/moe/*.pkl) allow inference without retraining.",
         ),
         "flow_infer.png": (
-            "Figure 13 — Inference Workflow (test/inference.py, predict.py / api.py / Streamlit)",
+            "Figure 13 — Inference Workflow (serving/inference.py, predict.py / api.py / Streamlit)",
             "Input modes: --text, .txt file, folder, CSV, API POST, LangChain tool — any length. Processing: load_artifacts() loads word_vec, char_vec, lr/svm (75k features); vectorize() + predict_proba() → P(AI); threshold 0.5 → Human/AI. Outputs: terminal table, predictions.csv, metrics.json, API JSON, Streamlit UI. Batch size 1,000 (no OOM). MoE inference adds: length routing, type labeling, length-adaptive threshold, and short-text reliability warning (<25w / ≤50w).",
             "The same preprocessing and vectorizers as training are reused to prevent train–test skew. P(AI) provides confidence; the UI displays P(AI), threshold, expert, word count, and text type. Batching allows the full 97k test file to be processed without out-of-memory errors.",
         ),

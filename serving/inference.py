@@ -1,5 +1,5 @@
 """
-test/inference.py — Core inference engine for Human vs AI Text Classification.
+serving/inference.py — Core inference engine for Human vs AI Text Classification.
 Loads artifacts from ../models/ and provides single / batch / CSV evaluation APIs.
 Works with: Dual TF-IDF (word 1-2 + char_wb 3-5) + Logistic Regression / Linear SVM (Calibrated).
 """
@@ -8,7 +8,7 @@ import sys
 import json
 from pathlib import Path
 
-# project root is parent of test/
+# project root is parent of serving/
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
@@ -38,7 +38,7 @@ def load_artifacts(models_dir=None):
     if missing:
         raise FileNotFoundError(
             f"Missing model artifacts in {models_dir}: {missing}\n"
-            f"Train first: venv/bin/python train_baseline.py"
+            f"Train first: venv/bin/python scripts/train_baseline.py"
         )
     for k, p in paths.items():
         artifacts[k] = joblib.load(p)

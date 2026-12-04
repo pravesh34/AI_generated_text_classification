@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-test/terminal_demo.py — Terminal chat that calls the model WITHOUT Streamlit.
+serving/terminal_demo.py — Terminal chat that calls the model WITHOUT Streamlit.
 Demonstrates all 3 call styles in one terminal session:
   1) Direct inference (inference.predict_text) — fastest
   2) LangChain tool (langchain_tool.ai_human_classifier.run) — agent-ready
   3) REST API (httpx -> localhost:8001) — if api.py is running
 
-Run: venv/bin/python test/terminal_demo.py
-     venv/bin/python test/terminal_demo.py --api   (also hit http://localhost:8001/predict)
-     venv/bin/python test/terminal_demo.py --loop  (interactive terminal chat)
+Run: venv/bin/python serving/terminal_demo.py
+     venv/bin/python serving/terminal_demo.py --api   (also hit http://localhost:8001/predict)
+     venv/bin/python serving/terminal_demo.py --loop  (interactive terminal chat)
 """
 import sys
 from pathlib import Path
@@ -19,10 +19,10 @@ from inference import load_artifacts, predict_text
 from langchain_tool import ai_human_classifier
 
 DEMO = [
-    ("Human essay (school)", (ROOT/"test/example_texts/human_essay_school.txt").read_text()[:500]),
-    ("AI essay (distance learning)", (ROOT/"test/example_texts/ai_essay_distance_learning.txt").read_text()[:500]),
-    ("Real Human (test.csv)", (ROOT/"test/example_texts/human_real_02.txt").read_text()[:500]),
-    ("Real AI (test.csv)", (ROOT/"test/example_texts/ai_real_02.txt").read_text()[:500]),
+    ("Human essay (school)", (ROOT/"serving/example_texts/human_essay_school.txt").read_text()[:500]),
+    ("AI essay (distance learning)", (ROOT/"serving/example_texts/ai_essay_distance_learning.txt").read_text()[:500]),
+    ("Real Human (test.csv)", (ROOT/"serving/example_texts/human_real_02.txt").read_text()[:500]),
+    ("Real AI (test.csv)", (ROOT/"serving/example_texts/ai_real_02.txt").read_text()[:500]),
 ]
 
 def via_direct(art, text, model="lr"):

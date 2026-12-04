@@ -1,7 +1,7 @@
 """
-test/test_model.py — Quick smoke tests + full evaluation driver.
-Run: venv/bin/python test/test_model.py
-     venv/bin/python test/test_model.py --full   (whole test.csv 97k)
+serving/test_model.py — Quick smoke tests + full evaluation driver.
+Run: venv/bin/python serving/test_model.py
+     venv/bin/python serving/test_model.py --full   (whole test.csv 97k)
 """
 import sys
 from pathlib import Path

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-test/api.py — FastAPI service exposing the model as a REST API + LangChain tool endpoint.
+serving/api.py — FastAPI service exposing the model as a REST API + LangChain tool endpoint.
 
 Run:        venv/bin/uvicorn test.api:app --host 0.0.0.0 --port 8001 --reload
-            (or: venv/bin/python test/api.py)
+            (or: venv/bin/python serving/api.py)
 Health:     GET  http://localhost:8001/health
 Predict:    POST http://localhost:8001/predict  {"text": "...", "model": "moe", "stylometrics": true}
 Batch:      POST http://localhost:8001/predict/batch  {"texts": [...], "model": "moe"}

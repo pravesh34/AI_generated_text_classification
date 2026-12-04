@@ -18,27 +18,27 @@ All inference code for the trained Dual TF-IDF models. Uses artifacts in `../mod
 source venv/bin/activate
 
 # 1) single text
-venv/bin/python test/predict.py --text "Your essay here..." --model lr --stylometrics
+venv/bin/python serving/predict.py --text "Your essay here..." --model lr --stylometrics
 
 # 2) from a file
-venv/bin/python test/predict.py --input test/example_texts/human_sample.txt --model svm
+venv/bin/python serving/predict.py --input serving/example_texts/human_sample.txt --model svm
 
 # 3) whole folder of .txt files
-venv/bin/python test/predict.py --folder test/example_texts --model lr --stylometrics
+venv/bin/python serving/predict.py --folder serving/example_texts --model lr --stylometrics
 
 # 4) evaluate on CSV (5k sample — ~10s)
-venv/bin/python test/predict.py --csv data/test.csv --model lr --sample 5000 --out test/results
+venv/bin/python serving/predict.py --csv data/test.csv --model lr --sample 5000 --out serving/results
 
 # 5) full test.csv (97,447 rows — batch inference)
-venv/bin/python test/predict.py --csv data/test.csv --model lr --out test/results
-venv/bin/python test/predict.py --csv data/train.csv --model svm --out test/results_train_full
+venv/bin/python serving/predict.py --csv data/test.csv --model lr --out serving/results
+venv/bin/python serving/predict.py --csv data/train.csv --model svm --out serving/results_train_full
 
 # 6) interactive loop
-venv/bin/python test/predict.py --interactive --model lr --stylometrics
+venv/bin/python serving/predict.py --interactive --model lr --stylometrics
 
 # smoke tests
-venv/bin/python test/test_model.py          # 2k-row eval
-venv/bin/python test/test_model.py --full   # full 97k eval
+venv/bin/python serving/test_model.py          # 2k-row eval
+venv/bin/python serving/test_model.py --full   # full 97k eval
 ```
 
 ## Programmatic use

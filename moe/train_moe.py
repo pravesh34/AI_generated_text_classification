@@ -30,7 +30,7 @@ Data pools (balanced, seed=42)
          truncated to 200/300w + natural train.csv 151-400w slice.
 - VERYLONG: train.csv natural >400w + modern essays >400w (GPT-4/Claude/Llama3).
 
-Held-out: data/test.csv 5k sample (same as train_baseline.py) + truncated
+Held-out: data/test.csv 5k sample (same as scripts/train_baseline.py) + truncated
 variants + 15% holdouts of HC3/modern never seen in training.
 
 Run: PYTHONPATH=. python3 moe/train_moe.py

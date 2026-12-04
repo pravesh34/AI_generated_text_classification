@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-test/evaluate_examples.py — Load model, read ALL example .txt files, evaluate, and report.
+serving/evaluate_examples.py — Load model, read ALL example .txt files, evaluate, and report.
 Ground truth is encoded in filename: prefix `human_` -> 0, `ai_` -> 1.
 """
 import sys
@@ -20,7 +20,7 @@ def infer_label(p: Path):
     return None
 
 def main():
-    folder = ROOT / "test" / "example_texts"
+    folder = ROOT / "serving" / "example_texts"
     files = sorted(list(folder.glob("*.txt")))
     print(f"Found {len(files)} example files in {folder}\n")
     art = load_artifacts()
@@ -53,10 +53,10 @@ def main():
         print(classification_report(y_true, y_pred, target_names=["Human","AI"]))
     # save CSV
     import pandas as pd
-    out = ROOT / "test" / "results"
+    out = ROOT / "serving" / "results"
     out.mkdir(exist_ok=True, parents=True)
     pd.DataFrame(rows).to_csv(out / "example_folder_evaluation.csv", index=False)
-    print(f"\nSaved -> test/results/example_folder_evaluation.csv")
+    print(f"\nSaved -> serving/results/example_folder_evaluation.csv")
 
 if __name__ == "__main__":
     main()

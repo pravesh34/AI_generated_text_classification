@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """
-test/predict.py — CLI entry-point for Human vs AI Text Classification inference.
+serving/predict.py — CLI entry-point for Human vs AI Text Classification inference.
 
 Usage examples (from project root):
   # single text
-  venv/bin/python test/predict.py --text "Your essay here..." --model lr --stylometrics
+  venv/bin/python serving/predict.py --text "Your essay here..." --model lr --stylometrics
 
   # from a file
-  venv/bin/python test/predict.py --input test/example_texts/human_sample.txt --model svm
+  venv/bin/python serving/predict.py --input serving/example_texts/human_sample.txt --model svm
 
   # batch CSV -> evaluation + predictions.csv
-  venv/bin/python test/predict.py --csv data/test.csv --model lr --sample 5000 --out test/results
+  venv/bin/python serving/predict.py --csv data/test.csv --model lr --sample 5000 --out serving/results
 
   # whole folder of .txt files
-  venv/bin/python test/predict.py --folder test/example_texts --model lr --stylometrics
+  venv/bin/python serving/predict.py --folder serving/example_texts --model lr --stylometrics
 
   # full test.csv (97k rows, ~30-60s)
-  venv/bin/python test/predict.py --csv data/test.csv --model svm --out test/results
+  venv/bin/python serving/predict.py --csv data/test.csv --model svm --out serving/results
 
 Outputs: predictions.csv + metrics.json in --out dir; prints full metrics to terminal.
 """
@@ -25,7 +25,7 @@ import sys
 import json
 from pathlib import Path
 
-# allow `python test/predict.py` and `python -m test.predict`
+# allow `python serving/predict.py` and `python -m serving.predict`
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -41,7 +41,7 @@ def main():
     p.add_argument("--csv", type=str, help="CSV with columns text,generated for full evaluation")
     p.add_argument("--model", choices=["lr", "svm"], default="lr", help="lr=Logistic Regression, svm=Linear SVM")
     p.add_argument("--sample", type=int, default=None, help="Random sample N rows from --csv (default: all)")
-    p.add_argument("--out", type=str, default="test/results", help="Output dir for predictions.csv / metrics.json")
+    p.add_argument("--out", type=str, default="serving/results", help="Output dir for predictions.csv / metrics.json")
     p.add_argument("--stylometrics", action="store_true", help="Show stylometric features")
     p.add_argument("--interactive", action="store_true", help="Interactive loop: type text, Ctrl+C to quit")
     args = p.parse_args()

@@ -14,7 +14,7 @@ All inference code for the trained Dual TF-IDF models. Uses artifacts in `../mod
 - `results/` — outputs (`predictions.csv`, `metrics.json`).
 
 ## Quick start (from project root)
-These scripts need the optional packages: `venv/bin/python -m pip install -r requirements-api.txt`.
+These scripts need the optional packages: `venv/bin/python -m pip install -r serving/requirements.txt`.
 
 ```bash
 source venv/bin/activate

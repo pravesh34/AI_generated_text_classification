@@ -84,7 +84,7 @@ If `python` opens the Microsoft Store or shows an older version, install Python 
 The website does not need it. To also run the API at http://localhost:8001/docs and the tests in `serving/`:
 
 ```bash
-venv/bin/python -m pip install -r requirements-api.txt   # Windows: venv\Scripts\python -m pip install -r requirements-api.txt
+venv/bin/python -m pip install -r serving/requirements.txt   # Windows: venv\Scripts\python -m pip install -r serving\requirements.txt
 ./run.sh                                                 # Windows: venv\Scripts\python serving\api.py
 ```
 
@@ -120,7 +120,7 @@ You don't need this to run the website. Training installs much larger packages (
 The training data is not stored in Git. The essay corpus (`data/train.csv`, `data/test.csv`) has to be added by hand; see [`data/README.md`](data/README.md). The HC3 and modern-LLM data are downloaded by the first command below.
 
 ```bash
-python -m pip install -r requirements-train.txt
+python -m pip install -r moe/requirements-train.txt
 PYTHONPATH=. python moe/download_small_text.py
 PYTHONPATH=. python moe/train_moe.py
 PYTHONPATH=. python moe/calibrate_thresholds.py
@@ -133,8 +133,8 @@ To retrain the single-model baseline, run `./run.sh --train`. Retraining overwri
 | File | Installs |
 |---|---|
 | `requirements.txt` | Website and command line (4 packages) |
-| `requirements-api.txt` | Optional REST API and tests |
-| `requirements-train.txt` | Training, evaluation and notebooks |
+| `serving/requirements.txt` | Optional REST API and tests |
+| `moe/requirements-train.txt` | Training, evaluation and notebooks |
 
 | Data source | Used for |
 |---|---|
@@ -149,8 +149,6 @@ AI_generated_text_classification/
 │
 ├── run.sh                    start the website
 ├── requirements.txt          website (4 packages)
-├── requirements-api.txt      optional REST API
-├── requirements-train.txt    training, notebooks
 │
 ├── models/                   trained models
 │   ├── *.pkl                 single-model baseline
@@ -162,6 +160,7 @@ AI_generated_text_classification/
 │       └── thresholds.json
 │
 ├── moe/                      mixture of experts
+│   ├── requirements-train.txt  training, notebooks
 │   ├── predict_moe.py        make a prediction
 │   ├── type_features.py
 │   ├── train_moe.py
@@ -179,6 +178,7 @@ AI_generated_text_classification/
 │   └── train_baseline.py
 │
 ├── serving/                  optional API and CLI
+│   ├── requirements.txt      API packages
 │   ├── api.py
 │   ├── inference.py
 │   ├── predict.py

@@ -4,11 +4,11 @@
 # Usage:
 #   ./run.sh --install    # first time: create venv/ and install requirements.txt
 #   ./run.sh              # start the website at http://localhost:8000
-#   ./run.sh --train      # retrain the baseline models (needs requirements-train.txt and data/train.csv)
+#   ./run.sh --train      # retrain the baseline models (needs moe/requirements-train.txt and data/train.csv)
 #   ./run.sh --no-test --no-site --no-api
 #   ./run.sh --help
 #
-# The API (:8001) and tests run only if requirements-api.txt is installed.
+# The API (:8001) and tests run only if serving/requirements.txt is installed.
 # Logs: site.log, api.log
 # Stop: pkill -f 'serve_site.py|serving/api.py'
 
@@ -54,7 +54,7 @@ echo "== Using $($PY --version)"
 has() { $PY -c "import $1" >/dev/null 2>&1; }
 
 if [ "$TRAIN" -eq 1 ]; then
-  has pandas || { echo "Training needs more packages: $PY -m pip install -r requirements-train.txt"; exit 1; }
+  has pandas || { echo "Training needs more packages: $PY -m pip install -r moe/requirements-train.txt"; exit 1; }
   [ -f data/train.csv ] || { echo "data/train.csv not found, cannot train."; exit 1; }
   echo "== Training baseline models"
   $PY scripts/train_baseline.py
@@ -69,7 +69,7 @@ if [ "$TEST" -eq 1 ]; then
     $PY serving/evaluate_examples.py
     $PY serving/predict.py --csv "$CSV" --model lr --out serving/results
   else
-    echo "== Skipping tests (optional; install with: $PY -m pip install -r requirements-api.txt)"
+    echo "== Skipping tests (optional; install with: $PY -m pip install -r serving/requirements.txt)"
   fi
 fi
 
@@ -96,7 +96,7 @@ fi
 
 if [ "$API" -eq 1 ]; then
   if ! has fastapi || ! has uvicorn || ! has pandas || ! has langchain_core; then
-    echo "== Skipping API (optional; install with: $PY -m pip install -r requirements-api.txt)"
+    echo "== Skipping API (optional; install with: $PY -m pip install -r serving/requirements.txt)"
   elif port_busy 8001; then
     echo "== Port 8001 is already in use, not starting the API"
   else

@@ -42,7 +42,7 @@ Results: `results/moe_expert_metrics.csv`, `results/moe_routed_metrics.csv`,
 
 ## Run
 
-Training needs `pip install -r requirements-train.txt`. Prediction only needs `requirements.txt`.
+Training needs `pip install -r moe/requirements-train.txt`. Prediction only needs `requirements.txt`.
 
 ```bash
 PYTHONPATH=. python3 moe/download_small_text.py

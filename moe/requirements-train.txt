@@ -1,5 +1,5 @@
 # Training, evaluation and notebooks. Not needed to run the website.
--r requirements.txt
+-r ../requirements.txt
 
 pandas>=2.0.0
 matplotlib>=3.7.0

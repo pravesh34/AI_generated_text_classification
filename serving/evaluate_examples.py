@@ -31,7 +31,7 @@ def main():
         for model in ["lr", "svm"]:
             r = predict_text(text, art, model=model, show_stylometrics=False)
             pred = 1 if r["predicted_label"] == "AI-Generated" else 0
-            print(f"{p.name:40} true={true} model={model} pred={pred} P(AI)={r['probability_ai']:.4f} conf={r['confidence']*100:.1f}% {'✓' if pred==true else '✗'}")
+            print(f"{p.name:40} true={true} model={model} pred={pred} P(AI)={r['probability_ai']:.4f} conf={r['confidence']*100:.1f}% {'OK' if pred==true else 'WRONG'}")
         # store LR for aggregate metrics
         r_lr = predict_text(text, art, model="lr")
         pred_lr = 1 if r_lr["predicted_label"]=="AI-Generated" else 0

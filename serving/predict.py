@@ -110,13 +110,13 @@ def main():
         print(json.dumps(metrics["classification_report"], indent=2))
         out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
         df.to_csv(out / "predictions.csv", index=False)
-        (out / "metrics.json").write_text(json.dumps(metrics, indent=2))
+        (out / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
         print(f"\nSaved -> {out}/predictions.csv ({len(df)} rows) and {out}/metrics.json")
         return
 
     # --- interactive ---
     if args.interactive:
-        print("Interactive mode — paste text, press Enter twice to classify, Ctrl+C to quit.")
+        print("Interactive mode - paste text, press Enter twice to classify, Ctrl+C to quit.")
         while True:
             print("\n--- paste text (end with a blank line) ---")
             lines = []

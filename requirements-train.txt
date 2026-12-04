@@ -1,0 +1,21 @@
+# Training, evaluation and notebooks. Not needed to run the website.
+-r requirements.txt
+
+pandas>=2.0.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+tqdm>=4.66.0
+
+# Downloading the HC3 and modern-LLM data (moe/download_small_text.py)
+huggingface_hub>=0.20.0
+pyarrow>=14.0.0
+
+# Transformer and embedding notebooks (04, 05)
+torch>=2.1.0
+transformers>=4.36.0
+accelerate>=0.25.0
+sentence-transformers>=2.3.0
+
+# Opening the notebooks
+jupyterlab>=4.0.0
+notebook>=7.0.0

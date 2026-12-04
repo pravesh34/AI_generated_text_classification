@@ -8,8 +8,8 @@ Routes by length (<=150 short / 151-400 long / >400 verylong), then reports:
   - reliability warning for very short text.
 
 Usage:
-  PYTHONPATH=. python3 moe/predict_moe.py "your text here"
-  echo "text" | PYTHONPATH=. python3 moe/predict_moe.py -
+  python moe/predict_moe.py "your text here"
+  echo "text" | python moe/predict_moe.py -
 """
 import json
 import os
@@ -43,7 +43,7 @@ def _load_thresholds():
     th_path = os.path.join(MODELS, "thresholds.json")
     if not os.path.exists(th_path):
         return None
-    with open(th_path) as f:
+    with open(th_path, encoding="utf-8") as f:
         return json.load(f)
 
 

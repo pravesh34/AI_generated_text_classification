@@ -77,6 +77,5 @@ htmlcov/
 serving/results/
 serving/results_svm/
 api.log
-streamlit.log
 results/example_test_set.csv
 serving/example_test_set.csv

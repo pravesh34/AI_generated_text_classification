@@ -123,7 +123,7 @@
         <div><dt>models/moe/</dt><dd>The three experts, the type gate and the cutoffs</dd></div>
         <div><dt>moe/</dt><dd>Training, calibration and prediction code for the experts</dd></div>
         <div><dt>notebooks/</dt><dd>Six notebooks, from data exploration to evaluation</dd></div>
-        <div><dt>app/app.py</dt><dd>The Streamlit demo app</dd></div>
+        <div><dt>run.sh</dt><dd>Starts the website on your machine (macOS / Linux)</dd></div>
         <div><dt>data/</dt><dd>Small samples. The full training and test CSVs (290k and 97k rows) are too large for GitHub; see data/README.md</dd></div>
       </dl>
     </div>
@@ -132,11 +132,9 @@
 <pre id="cmd"><span class="c"># set up (Python 3.11 or newer)</span>
 git clone https://github.com/pravesh34/AI_generated_text_classification
 cd AI_generated_text_classification
-python3 -m venv venv &amp;&amp; source venv/bin/activate
-pip install numpy scipy scikit-learn==1.9.1 joblib pandas streamlit
+./run.sh --install
 
-<span class="c"># interactive demo at http://localhost:8501</span>
-streamlit run app/app.py
+<span class="c"># website: http://localhost:8000</span>
 
 <span class="c"># or check one text from the terminal</span>
 PYTHONPATH=. python3 moe/predict_moe.py "your text here"</pre>

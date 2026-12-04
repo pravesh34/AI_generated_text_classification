@@ -133,7 +133,7 @@ for name, model in [("Logistic Regression", lr_model), ("Linear SVM", svm_model)
     log(f"  TEST {name}: {m} ({time.time()-t:.1f}s)")
 del df_test, df_test_s, X_test_word, X_test_char, X_test_tfidf; gc.collect()
 
-log("STEP 11/11: Save artifacts (for Streamlit app/app.py)")
+log("STEP 11/11: Save artifacts")
 joblib.dump(word_vec, "models/word_tfidf_vectorizer.pkl")
 joblib.dump(char_vec, "models/char_tfidf_vectorizer.pkl")
 joblib.dump(lr_model, "models/logistic_regression_baseline.pkl")

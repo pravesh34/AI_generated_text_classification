@@ -45,7 +45,9 @@ Inputs under 25 words return a warning. Details are in [`moe/README.md`](moe/REA
 
 ## Quickstart
 
-Requires Python 3.10 or later. Trained models are included.
+You need [Git](https://git-scm.com/downloads) and [Python](https://www.python.org/downloads/) 3.11 to 3.14. Trained models are included, so nothing has to be trained. Only four small packages are installed: `numpy`, `scipy`, `scikit-learn` and `joblib`.
+
+### macOS / Linux
 
 ```bash
 git clone https://github.com/pravesh34/AI_generated_text_classification.git
@@ -53,18 +55,37 @@ cd AI_generated_text_classification
 ./run.sh --install
 ```
 
-Later runs only need `./run.sh`.
-
-| Service | Address |
-|---|---|
-| Website | http://localhost:8000 |
-| REST API docs | http://localhost:8001/docs |
-| Streamlit app | http://localhost:8501 |
-
-Run `./run.sh --help` for options. Stop everything with:
+Open http://localhost:8000. Later runs only need `./run.sh`. Stop the website with:
 
 ```bash
-pkill -f 'serve_site.py|serving/api.py|streamlit run app/app.py'
+pkill -f 'serve_site.py|serving/api.py'
+```
+
+Run `./run.sh --help` for options.
+
+### Windows
+
+In Command Prompt or PowerShell:
+
+```bat
+git clone https://github.com/pravesh34/AI_generated_text_classification.git
+cd AI_generated_text_classification
+python -m venv venv
+venv\Scripts\python -m pip install -r requirements.txt
+venv\Scripts\python scripts\serve_site.py
+```
+
+Open http://localhost:8000 and press Ctrl+C in the window to stop. Later runs only need the last line.
+
+If `python` opens the Microsoft Store or shows an older version, install Python from python.org and use `py -3.13` in place of `python` in the `venv` line.
+
+### Optional: REST API
+
+The website does not need it. To also run the API at http://localhost:8001/docs and the tests in `serving/`:
+
+```bash
+venv/bin/python -m pip install -r requirements-api.txt   # Windows: venv\Scripts\python -m pip install -r requirements-api.txt
+./run.sh                                                 # Windows: venv\Scripts\python serving\api.py
 ```
 
 ## Usage
@@ -72,10 +93,11 @@ pkill -f 'serve_site.py|serving/api.py|streamlit run app/app.py'
 Command line:
 
 ```bash
-PYTHONPATH=. python3 moe/predict_moe.py "I think sports are great because they keep kids busy after school"
+venv/bin/python moe/predict_moe.py "I think sports are great because they keep kids busy after school"
+# Windows: venv\Scripts\python moe\predict_moe.py "I think sports are great because they keep kids busy after school"
 ```
 
-Python:
+Python, from the project folder:
 
 ```python
 from moe.predict_moe import predict
@@ -93,16 +115,26 @@ curl -X POST "https://moe-text-classifier-pravesh12.vercel.app/api/predict" \
 
 ## Training
 
-The training data is not stored in Git. See [`data/README.md`](data/README.md) for the essay corpus.
+You don't need this to run the website. Training installs much larger packages (including PyTorch for the notebooks) and has only been run on the authors' machines.
+
+The training data is not stored in Git. The essay corpus (`data/train.csv`, `data/test.csv`) has to be added by hand; see [`data/README.md`](data/README.md). The HC3 and modern-LLM data are downloaded by the first command below.
 
 ```bash
-pip install -r requirements.txt huggingface_hub pyarrow
-PYTHONPATH=. python3 moe/download_small_text.py
-PYTHONPATH=. python3 moe/train_moe.py
-PYTHONPATH=. python3 moe/calibrate_thresholds.py
+python -m pip install -r requirements-train.txt
+PYTHONPATH=. python moe/download_small_text.py
+PYTHONPATH=. python moe/train_moe.py
+PYTHONPATH=. python moe/calibrate_thresholds.py
 ```
 
-To retrain the single-model baseline, run `./run.sh --train`.
+On Windows, run `set PYTHONPATH=.` (Command Prompt) or `$env:PYTHONPATH="."` (PowerShell) first and leave `PYTHONPATH=.` off each line.
+
+To retrain the single-model baseline, run `./run.sh --train`. Retraining overwrites the files in `models/`.
+
+| File | Installs |
+|---|---|
+| `requirements.txt` | Website and command line (4 packages) |
+| `requirements-api.txt` | Optional REST API and tests |
+| `requirements-train.txt` | Training, evaluation and notebooks |
 
 | Data source | Used for |
 |---|---|
@@ -113,7 +145,6 @@ To retrain the single-model baseline, run `./run.sh --train`.
 ## Project structure
 
 ```text
-app/         Streamlit app
 moe/         Mixture-of-experts training and prediction
 src/         Preprocessing and text features
 serving/     Inference engine, REST API, CLI, example texts
@@ -124,7 +155,7 @@ results/     Metrics and figures
 web/         Website and serverless API (Vercel)
 assets/      README images
 data/        Samples and data notes
-run.sh       Start everything locally
+run.sh       Start the website locally (macOS / Linux)
 ```
 
 ## Limitations
@@ -136,3 +167,7 @@ run.sh       Start everything locally
 ## Authors
 
 Pravesh Gedon Sharma and Ankit Rawat, Department of Computer Science and Engineering, NIT Sikkim.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The training datasets keep their own licenses and terms.

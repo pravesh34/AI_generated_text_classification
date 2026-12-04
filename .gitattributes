@@ -1,0 +1,12 @@
+# Keep shell scripts with Unix line endings, even on Windows checkouts
+*.sh text eol=lf
+
+# Never convert line endings in models, data or images
+*.pkl binary
+*.joblib binary
+*.parquet binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary

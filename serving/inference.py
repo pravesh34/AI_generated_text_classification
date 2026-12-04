@@ -155,4 +155,4 @@ def save_results(results, metrics, out_dir):
     if results is not None and len(results) > 0 and isinstance(results[0], dict) and "prob_ai" not in results[0]:
         pd.DataFrame(results).to_csv(out_dir / "predictions.csv", index=False)
     if metrics is not None:
-        (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2))
+        (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")

@@ -30,4 +30,4 @@ if __name__ == "__main__":
         test_evaluate(sample=None)
     else:
         test_evaluate(sample=2000)
-    print("All tests passed ✓")
+    print("All tests passed")

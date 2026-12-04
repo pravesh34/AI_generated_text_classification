@@ -5,7 +5,7 @@ POST /api/predict  {"text": "..."} -> MoE router result JSON
 
 Models are bundled at api/models/ (copied from models/) and are also
 available in the cloud via GitHub raw. If a local file is missing, it
-is fetched from MODEL_BASE_URL (default: GitHub raw) into /tmp.
+is fetched from MODEL_BASE_URL (default: GitHub raw) into the temp folder.
 
 Runs on Vercel Python runtime. Deps: web/requirements.txt
 (sklearn pinned to the version the .pkl files were trained with).
@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import urllib.request
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
@@ -132,11 +133,11 @@ _CACHE: dict = {}
 
 
 def _resolve(rel: str) -> Path:
-    """Local bundled path, else download from GitHub cloud into /tmp."""
+    """Local bundled path, else download from GitHub cloud into the temp folder."""
     local = LOCAL_MODELS / rel
     if local.exists():
         return local
-    cloud = Path("/tmp") / "moe-models" / rel
+    cloud = Path(tempfile.gettempdir()) / "moe-models" / rel
     cloud.parent.mkdir(parents=True, exist_ok=True)
     if not cloud.exists():
         url = f"{CLOUD_BASE.rstrip('/')}/{rel}"
@@ -152,7 +153,7 @@ def _load(rel: str):
 
 def _threshold(bucket: str, n: int) -> float:
     try:
-        with open(_resolve("moe/thresholds.json")) as f:
+        with open(_resolve("moe/thresholds.json"), encoding="utf-8") as f:
             cfg = json.load(f)
         if bucket == "short" and "short_formula" in cfg:
             fm = cfg["short_formula"]
@@ -214,7 +215,7 @@ class handler(BaseHTTPRequestHandler):
             # Vercel cleanUrls redirects /about.html to /about
             if not candidate.is_file() and not candidate.suffix:
                 candidate = candidate.with_suffix(".html")
-            if not str(candidate).startswith(str(WEB_ROOT.resolve())) or not candidate.is_file():
+            if not candidate.is_relative_to(WEB_ROOT.resolve()) or not candidate.is_file():
                 return False
             if ".vercel" in candidate.parts or candidate.suffix == ".py":
                 return False

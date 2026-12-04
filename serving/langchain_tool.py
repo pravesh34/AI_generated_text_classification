@@ -76,10 +76,10 @@ def run_demo():
     print(f"Tool: {ai_human_classifier.name}")
     print(f"Description: {ai_human_classifier.description[:120]}...\n")
     examples = [
-        ("Human essay (typos)", Path(ROOT/"serving/example_texts/human_essay_school.txt").read_text()[:600]),
-        ("AI essay (structured)", Path(ROOT/"serving/example_texts/ai_essay_distance_learning.txt").read_text()[:600]),
-        ("Real Human (test.csv)", Path(ROOT/"serving/example_texts/human_real_01.txt").read_text()[:600]),
-        ("Real AI (test.csv)", Path(ROOT/"serving/example_texts/ai_real_01.txt").read_text()[:600]),
+        ("Human essay (typos)", Path(ROOT/"serving/example_texts/human_essay_school.txt").read_text(encoding="utf-8")[:600]),
+        ("AI essay (structured)", Path(ROOT/"serving/example_texts/ai_essay_distance_learning.txt").read_text(encoding="utf-8")[:600]),
+        ("Real Human (test.csv)", Path(ROOT/"serving/example_texts/human_real_01.txt").read_text(encoding="utf-8")[:600]),
+        ("Real AI (test.csv)", Path(ROOT/"serving/example_texts/ai_real_01.txt").read_text(encoding="utf-8")[:600]),
     ]
     for name, txt in examples:
         print(f"--- {name} ---")

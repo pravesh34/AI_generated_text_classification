@@ -2,9 +2,11 @@
 
 A length-gated Mixture-of-Experts model that tells human-written text from AI-generated text, including short inputs.
 
-[Website](https://moe-text-classifier-pravesh12.vercel.app/) · [API](https://moe-text-classifier-pravesh12.vercel.app) · [Quickstart](#quickstart) · [Contributing](CONTRIBUTING.md)
+[Live demo](https://moe-text-classifier-pravesh12.vercel.app/) · [API](https://moe-text-classifier-pravesh12.vercel.app/api/predict) · [Quickstart](#quickstart) · [Contributing](CONTRIBUTING.md)
 
 ![Web interface showing a classification result](assets/live-inference.png)
+
+**Try it online, nothing to install: https://moe-text-classifier-pravesh12.vercel.app**
 
 ## Why
 
@@ -44,6 +46,8 @@ text
 Inputs under 25 words return a warning. Details are in [`moe/README.md`](moe/README.md).
 
 ## Quickstart
+
+To just try it, use the [live demo](https://moe-text-classifier-pravesh12.vercel.app/). To run it on your own computer:
 
 You need [Git](https://git-scm.com/downloads) and [Python](https://www.python.org/downloads/) 3.11 to 3.14. Trained models are included, so nothing has to be trained. Only four small packages are installed: `numpy`, `scipy`, `scikit-learn` and `joblib`.
 

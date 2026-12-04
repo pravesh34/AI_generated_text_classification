@@ -61,8 +61,12 @@ web/.python-version
 # Duplicated deploy copies (regenerate via cp, see web/README.md):
 web/api/models/
 web/api/figures/
+web/api/assets/
 web/api/reports/
 web/api/index.html
+web/api/about.html
+web/api/style.css
+web/api/brain.js
 
 # Logs and run files
 *.log

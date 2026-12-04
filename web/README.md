@@ -32,7 +32,10 @@ curl "https://moe-text-classifier-pravesh12.vercel.app/api/predict"   # health
 ```bash
 cd web
 cp ../models/*.pkl api/models/ && cp ../models/moe/*.pkl ../models/moe/*.json api/models/moe/
-cp -r ../src web/ 2>/dev/null || true   # refresh src/moe packages if changed
+cp -r ../src . 2>/dev/null || true      # refresh src/moe packages if changed
+# the live server reads the pages from api/, so copy them before every deploy
+cp index.html about.html style.css brain.js api/
+mkdir -p api/assets api/figures && cp assets/* api/assets/ && cp figures/* api/figures/
 npx vercel deploy --prod --scope pravesh12
 ```
 

@@ -211,6 +211,9 @@ class handler(BaseHTTPRequestHandler):
             if not rel_clean:
                 rel_clean = "index.html"
             candidate = (WEB_ROOT / rel_clean).resolve()
+            # Vercel cleanUrls redirects /about.html to /about
+            if not candidate.is_file() and not candidate.suffix:
+                candidate = candidate.with_suffix(".html")
             if not str(candidate).startswith(str(WEB_ROOT.resolve())) or not candidate.is_file():
                 return False
             if ".vercel" in candidate.parts or candidate.suffix == ".py":

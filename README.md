@@ -8,6 +8,28 @@ A length-gated Mixture-of-Experts model that tells human-written text from AI-ge
 
 **Try it online, nothing to install: https://moe-text-classifier-pravesh12.vercel.app**
 
+**Run it on your computer** (needs [Git](https://git-scm.com/downloads) and [Python](https://www.python.org/downloads/) 3.11 to 3.14):
+
+macOS / Linux:
+
+```bash
+git clone https://github.com/pravesh34/AI_generated_text_classification.git
+cd AI_generated_text_classification
+./run.sh --install
+```
+
+Windows (Command Prompt or PowerShell):
+
+```bat
+git clone https://github.com/pravesh34/AI_generated_text_classification.git
+cd AI_generated_text_classification
+python -m venv venv
+venv\Scripts\python -m pip install -r requirements.txt
+venv\Scripts\python scripts\serve_site.py
+```
+
+Then open http://localhost:8000. See [Quickstart](#quickstart) for restarting, stopping and the optional API.
+
 ## Why
 
 Detectors usually report accuracy on long essays. On a chat reply or the first paragraph of an answer, a single model trained on essays loses most of its signal. This project routes each input to an expert trained on text of that length.

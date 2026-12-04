@@ -10,7 +10,7 @@ GitHub tracks only `sample_*.csv` + scripts/metrics/models. Download from Drive 
 | `data/moe/hc3_small.csv` (62 MB) | **TODO — paste Drive share URL here** |
 | `data/moe/modern_essays.csv` (64 MB) | **TODO — paste Drive share URL here** |
 | `data/moe/ai_text_moe_data.zip` (optional bundle, ~30 MB zipped) | **TODO — paste Drive share URL here** |
-| `data/train.csv` (623 MB) / `data/test.csv` (212 MB) | **TODO — paste Drive share URL here** (original essays) |
+| `data/train.csv` (623 MB) / `data/test.csv` (212 MB), original essays | [Kaggle: AI vs Human](https://www.kaggle.com/datasets/praveshgedonsharma/ai-vs-human/) |
 
 ## Upload (how to replace these links)
 
@@ -28,4 +28,4 @@ PYTHONPATH=. python3 moe/download_small_text.py
 ```
 
 Hub sources: `Hello-SimpleAI/HC3` (`reddit_eli5`, `open_qa`, `finance` JSONLs) + `artnitolog/llm-generated-texts` parquet.
-Original `train.csv` / `test.csv` are not script-downloadable — use the Drive links above.
+Original `train.csv` / `test.csv` are not script-downloadable. Download the essay corpus from [Kaggle](https://www.kaggle.com/datasets/praveshgedonsharma/ai-vs-human/) and save the files as `data/train.csv` and `data/test.csv`.

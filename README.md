@@ -121,7 +121,7 @@ curl -X POST "https://moe-text-classifier-pravesh12.vercel.app/api/predict" \
 
 You don't need this to run the website. Training installs much larger packages (including PyTorch for the notebooks) and has only been run on the authors' machines.
 
-The training data is not stored in Git. The essay corpus (`data/train.csv`, `data/test.csv`) has to be added by hand; see [`data/README.md`](data/README.md). The HC3 and modern-LLM data are downloaded by the first command below.
+The training data is not stored in Git. Download the essay corpus from [Kaggle](https://www.kaggle.com/datasets/praveshgedonsharma/ai-vs-human/) and save it as `data/train.csv` and `data/test.csv`; see [`data/README.md`](data/README.md). The HC3 and modern-LLM data are downloaded by the first command below.
 
 ```bash
 python -m pip install -r moe/requirements-train.txt
@@ -144,7 +144,7 @@ To retrain the single-model baseline, run `./run.sh --train`. Retraining overwri
 |---|---|
 | [HC3](https://huggingface.co/datasets/Hello-SimpleAI/HC3) | Short, chat and casual text |
 | [llm-generated-texts](https://huggingface.co/datasets/artnitolog/llm-generated-texts) | Longer text from modern LLMs |
-| Local essay corpus | Essays and truncation augmentation |
+| [Essay corpus (Kaggle)](https://www.kaggle.com/datasets/praveshgedonsharma/ai-vs-human/) | Essays and truncation augmentation |
 
 ## Project structure
 

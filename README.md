@@ -146,28 +146,58 @@ To retrain the single-model baseline, run `./run.sh --train`. Retraining overwri
 
 ```text
 AI_generated_text_classification/
-├── run.sh                   Start the website on macOS / Linux
-├── requirements.txt         Packages to run the website (4)
-├── requirements-api.txt     Extra packages for the optional REST API and tests
-├── requirements-train.txt   Extra packages for training and notebooks
 │
-├── models/                  Trained models, ready to use
-│   └── moe/                 The three length experts, type gate and thresholds
-├── moe/                     Mixture-of-experts code: predict, train, calibrate, download data
-├── src/                     Text cleaning and features shared by training and prediction
-├── scripts/                 serve_site.py (local website) and train_baseline.py
-├── serving/                 Single-model engine, optional REST API, CLI and example texts
+├── run.sh                    start the website
+├── requirements.txt          website (4 packages)
+├── requirements-api.txt      optional REST API
+├── requirements-train.txt    training, notebooks
 │
-├── web/                     Website and the serverless API deployed to Vercel
-│   ├── index.html, about.html, style.css, brain.js
-│   ├── api/predict.py       Prediction endpoint, also used by the local website
-│   └── src/, moe/           Copies of the code the deployed endpoint needs
+├── models/                   trained models
+│   ├── *.pkl                 single-model baseline
+│   └── moe/
+│       ├── expert_short.pkl
+│       ├── expert_long.pkl
+│       ├── expert_verylong.pkl
+│       ├── type_gate.pkl
+│       └── thresholds.json
 │
-├── notebooks/               Experiments 01 to 06, from data exploration to evaluation
-├── results/                 Metrics (CSV, JSON) and figures
-├── data/                    Small samples and notes on getting the full data
-├── final_report/build/      Scripts that built the project report
-└── assets/                  Images used in this README
+├── moe/                      mixture of experts
+│   ├── predict_moe.py        make a prediction
+│   ├── type_features.py
+│   ├── train_moe.py
+│   ├── calibrate_thresholds.py
+│   └── download_small_text.py
+│
+├── src/                      shared text code
+│   ├── preprocessing.py      do not move
+│   ├── stylometrics.py
+│   ├── semantic.py
+│   └── evaluate.py
+│
+├── scripts/
+│   ├── serve_site.py         local website
+│   └── train_baseline.py
+│
+├── serving/                  optional API and CLI
+│   ├── api.py
+│   ├── inference.py
+│   ├── predict.py
+│   └── example_texts/
+│
+├── web/                      website (Vercel)
+│   ├── index.html
+│   ├── about.html
+│   ├── style.css
+│   ├── brain.js
+│   ├── api/predict.py        prediction endpoint
+│   ├── figures/
+│   ├── src/                  copy for Vercel
+│   └── moe/                  copy for Vercel
+│
+├── notebooks/                experiments 01 to 06
+├── results/                  metrics and figures
+├── data/                     samples, data notes
+└── assets/                   README images
 ```
 
 **Where to start**

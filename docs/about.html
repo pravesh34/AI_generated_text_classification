@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<meta name="color-scheme" content="light"/>
+<meta name="color-scheme" content="dark"/>
+<meta name="theme-color" content="#0B3B44"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 <title>About the Project · Human vs AI Text Classifier</title>
 <meta name="description" content="Results, method, figures, report and links for the Human vs AI Text Classifier, a length-gated Mixture-of-Experts model from NIT Sikkim."/>
@@ -12,13 +13,16 @@
 <meta property="og:url" content="https://pravesh34.github.io/AI_generated_text_classification/about.html"/>
 <meta property="og:image" content="https://pravesh34.github.io/AI_generated_text_classification/assets/og.png"/>
 <meta name="twitter:card" content="summary_large_image"/>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232B2620'/%3E%3Crect x='7' y='8' width='4' height='16' rx='1.5' fill='%235CC2BA'/%3E%3Crect x='14' y='8' width='4' height='16' rx='1.5' fill='%23EFA762'/%3E%3Crect x='21' y='8' width='4' height='16' rx='1.5' fill='%23D493D8'/%3E%3C/svg%3E"/>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B3B44'/%3E%3Crect x='7' y='8' width='4' height='16' rx='1.5' fill='%237BE0C3'/%3E%3Crect x='14' y='8' width='4' height='16' rx='1.5' fill='%23F7C66B'/%3E%3Crect x='21' y='8' width='4' height='16' rx='1.5' fill='%23FF8A6B'/%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<!-- Fontshare serves one family per stylesheet link: Array (headlines) and Satoshi (text) -->
+<link href="https://api.fontshare.com/v2/css?f[]=array@400,600&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+<div class="bg" aria-hidden="true"></div>
 
 <header class="top"><div class="wrap">
   <a class="name" href="./index.html"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Human vs AI Text Classifier</a>
@@ -30,11 +34,14 @@
 </div></header>
 
 <div class="page-head"><div class="wrap">
+  <div>
   <h1>About the project</h1>
   <p>A course project from the Department of CSE, NIT Sikkim. We found that a standard AI-text detector breaks down on short text, then fixed it by sending each input to an expert trained on text of that length.</p>
   <nav class="jump" aria-label="On this page">
     <a href="#results">Results</a><a href="#method">How it works</a><a href="#figures">Figures</a><a href="#run">Report and code</a><a href="#links">All links</a>
   </nav>
+  </div>
+  <div class="mini" data-mode="idle"><canvas id="brain" aria-hidden="true"></canvas></div>
 </div></div>
 
 <main>
@@ -154,12 +161,20 @@ PYTHONPATH=. python3 moe/predict_moe.py "your text here"</pre>
 </main>
 
 <footer><div class="wrap">
-  <span>Pravesh Gedon Sharma (B240019) and Ankit Rawat (B320032), Department of CSE, NIT Sikkim, 2026</span>
-  <span>A result is a hint, not proof. Short texts are always uncertain.</span>
+  <span>Pravesh Gedon Sharma &amp; Ankit Rawat · NIT Sikkim · 2026</span>
+  <span>A result is a hint, not proof.</span>
 </div></footer>
 
+<script src="./brain.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+if (window.Brain) Brain.mount($('brain'), { size: 0.5, count: 1600, seed: 3 });
+
+/* Reveal blocks as they scroll into view (skipped when the reader prefers less motion). */
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('section .sec-head, .chart, .tbl, .flow li, .fig, .link, .run > *').forEach((el, i) => { el.classList.add('rv'); el.style.transitionDelay = (i % 4) * 60 + 'ms'; io.observe(el); });
+}
 
 /* Chart: accuracy vs length, from results/moe_baseline_comparison.csv and results/moe_routed_metrics.csv. Redrawn to fit the screen. */
 function drawChart() {
